@@ -50,8 +50,8 @@ jobs:
           npx --yes @devcontainers/cli@0.91.0 up --workspace-folder .
           npx --yes @devcontainers/cli@0.91.0 exec --workspace-folder . bash -c '
             set -e
-            node --version
-            uv run --locked --group dev python --version
+            test "$(node --version | cut -d. -f1)" = v24
+            uv run --locked --group dev python -c "import sys; assert sys.version_info[:2] == (3, 13)"
             npm run data:seed
             pg_ctlcluster 17 main stop
             bash .devcontainer/start.sh
