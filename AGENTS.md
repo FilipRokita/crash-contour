@@ -148,8 +148,8 @@ prototypes tied to no plan.
 Every plan ends with a review and testing stage: check that it was fully
 implemented, that every rule and acceptance criterion has code and tests, and
 that the app still works as a whole. Fix what is broken or write it down as a
-named limitation. For larger changes, have a subagent that did not write the
-code perform an independent review.
+named limitation. The review is independent: run it with a subagent that did not
+write the code.
 
 ## 9. Commits
 
