@@ -1,0 +1,49 @@
+{
+  "name": "crash-contour",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": "24.x"
+  },
+  "scripts": {
+    "dev": "concurrently --kill-others --names api,web \"npm:dev:api\" \"next dev\"",
+    "dev:api": "uv run --locked --group dev uvicorn api.index:app --host 127.0.0.1 --port 8787 --reload --reload-dir backend",
+    "build": "next build",
+    "start": "concurrently --kill-others --names api,web \"npm:start:api\" \"next start\"",
+    "start:api": "uv run --locked --group dev uvicorn api.index:app --host 127.0.0.1 --port 8787",
+    "db:migrate": "bash scripts/migrate.sh",
+    "data:seed": "uv run --locked --group dev python -m backend.crash_contour.entrypoints.cli seed",
+    "data:import": "uv run --locked --group dev python -m backend.crash_contour.entrypoints.cli import",
+    "data:prune": "uv run --locked --group dev python -m backend.crash_contour.entrypoints.cli prune",
+    "data:rollback": "uv run --locked --group dev python -m backend.crash_contour.entrypoints.cli rollback",
+    "api:types": "uv run python -m backend.crash_contour.entrypoints.openapi && openapi-typescript openapi.json -o src/lib/api-schema.ts",
+    "lint": "eslint .",
+    "format:check": "prettier --check .",
+    "typecheck": "next typegen && tsc --noEmit",
+    "test:e2e": "playwright test",
+    "vercel:build": "node scripts/vercel-build.mjs"
+  },
+  "dependencies": {
+    "@fontsource-variable/inter": "^5.3.0",
+    "lucide-react": "^0.577.0",
+    "maplibre-gl": "^5.24.0",
+    "next": "^16.2.0",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.58.0",
+    "@tailwindcss/postcss": "^4.1.0",
+    "@types/node": "^24.0.0",
+    "@types/react": "^19.2.0",
+    "@types/react-dom": "^19.2.0",
+    "concurrently": "^9.2.0",
+    "eslint": "^9.39.0",
+    "eslint-config-next": "^16.2.0",
+    "openapi-typescript": "^7.10.0",
+    "prettier": "^3.8.0",
+    "tailwindcss": "^4.1.0",
+    "typescript": "^5.9.0"
+  }
+}

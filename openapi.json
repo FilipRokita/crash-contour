@@ -1,0 +1,517 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Crash Contour",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/api/health": {
+      "get": {
+        "summary": "Health",
+        "operationId": "health_api_health_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": {
+                    "type": "string"
+                  },
+                  "type": "object",
+                  "title": "Response Health Api Health Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/dataset": {
+      "get": {
+        "summary": "Manifest",
+        "operationId": "manifest_api_dataset_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/Manifest"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "title": "Response Manifest Api Dataset Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/datasets/{dataset}/segments": {
+      "get": {
+        "summary": "Geometry",
+        "operationId": "geometry_api_datasets__dataset__segments_get",
+        "parameters": [
+          {
+            "name": "dataset",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$",
+              "title": "Dataset"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GeometryCollection"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/datasets/{dataset}/years/{year}": {
+      "get": {
+        "summary": "Year",
+        "operationId": "year_api_datasets__dataset__years__year__get",
+        "parameters": [
+          {
+            "name": "dataset",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$",
+              "title": "Dataset"
+            }
+          },
+          {
+            "name": "year",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "maximum": 2100,
+              "minimum": 1900,
+              "title": "Year"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ComparisonYear"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "AnnualResult": {
+        "properties": {
+          "segment_id": {
+            "type": "string",
+            "title": "Segment Id"
+          },
+          "crashes": {
+            "type": "integer",
+            "title": "Crashes"
+          },
+          "collisions": {
+            "type": "integer",
+            "title": "Collisions"
+          },
+          "verified": {
+            "type": "boolean",
+            "title": "Verified"
+          },
+          "crash_color": {
+            "type": "string",
+            "title": "Crash Color"
+          },
+          "collision_color": {
+            "type": "string",
+            "title": "Collision Color"
+          },
+          "crash_rate": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Crash Rate"
+          },
+          "collision_rate": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Collision Rate"
+          }
+        },
+        "type": "object",
+        "required": [
+          "segment_id",
+          "crashes",
+          "collisions",
+          "verified",
+          "crash_color",
+          "collision_color",
+          "crash_rate",
+          "collision_rate"
+        ],
+        "title": "AnnualResult"
+      },
+      "ComparisonYear": {
+        "properties": {
+          "dataset": {
+            "type": "string",
+            "title": "Dataset"
+          },
+          "year": {
+            "type": "integer",
+            "title": "Year"
+          },
+          "statistics": {
+            "items": {
+              "$ref": "#/components/schemas/AnnualResult"
+            },
+            "type": "array",
+            "title": "Statistics"
+          }
+        },
+        "type": "object",
+        "required": [
+          "dataset",
+          "year",
+          "statistics"
+        ],
+        "title": "ComparisonYear"
+      },
+      "EventKind": {
+        "type": "string",
+        "enum": [
+          "crash",
+          "collision"
+        ],
+        "title": "EventKind"
+      },
+      "Feature": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "Feature",
+            "title": "Type"
+          },
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "geometry": {
+            "$ref": "#/components/schemas/LineGeometry"
+          },
+          "properties": {
+            "$ref": "#/components/schemas/SegmentProperties"
+          }
+        },
+        "type": "object",
+        "required": [
+          "type",
+          "id",
+          "geometry",
+          "properties"
+        ],
+        "title": "Feature"
+      },
+      "GeometryCollection": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "FeatureCollection",
+            "title": "Type"
+          },
+          "features": {
+            "items": {
+              "$ref": "#/components/schemas/Feature"
+            },
+            "type": "array",
+            "title": "Features"
+          }
+        },
+        "type": "object",
+        "required": [
+          "type",
+          "features"
+        ],
+        "title": "GeometryCollection"
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "type": "array",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "title": "HTTPValidationError"
+      },
+      "LegendBand": {
+        "properties": {
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "color": {
+            "type": "string",
+            "title": "Color"
+          }
+        },
+        "type": "object",
+        "required": [
+          "label",
+          "color"
+        ],
+        "title": "LegendBand"
+      },
+      "LineGeometry": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "LineString",
+              "MultiLineString"
+            ],
+            "title": "Type"
+          },
+          "coordinates": {
+            "items": {},
+            "type": "array",
+            "title": "Coordinates"
+          }
+        },
+        "type": "object",
+        "required": [
+          "type",
+          "coordinates"
+        ],
+        "title": "LineGeometry"
+      },
+      "Manifest": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "years": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "title": "Years"
+          },
+          "traffic_edition": {
+            "type": "string",
+            "title": "Traffic Edition"
+          },
+          "demo": {
+            "type": "boolean",
+            "title": "Demo"
+          },
+          "segment_count": {
+            "type": "integer",
+            "title": "Segment Count"
+          },
+          "legends": {
+            "additionalProperties": {
+              "items": {
+                "$ref": "#/components/schemas/LegendBand"
+              },
+              "type": "array"
+            },
+            "propertyNames": {
+              "$ref": "#/components/schemas/EventKind"
+            },
+            "type": "object",
+            "title": "Legends"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "years",
+          "traffic_edition",
+          "demo",
+          "segment_count",
+          "legends"
+        ],
+        "title": "Manifest"
+      },
+      "SegmentProperties": {
+        "properties": {
+          "road": {
+            "type": "string",
+            "title": "Road"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "length_km": {
+            "type": "number",
+            "title": "Length Km"
+          },
+          "start_m": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Start M"
+          },
+          "end_m": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "End M"
+          },
+          "region": {
+            "type": "string",
+            "title": "Region"
+          },
+          "aadt": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Aadt"
+          },
+          "measurement_year": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Measurement Year"
+          }
+        },
+        "type": "object",
+        "required": [
+          "road",
+          "name",
+          "length_km",
+          "start_m",
+          "end_m",
+          "region",
+          "aadt",
+          "measurement_year"
+        ],
+        "title": "SegmentProperties"
+      },
+      "ValidationError": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Location"
+          },
+          "msg": {
+            "type": "string",
+            "title": "Message"
+          },
+          "type": {
+            "type": "string",
+            "title": "Error Type"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "ctx": {
+            "type": "object",
+            "title": "Context"
+          }
+        },
+        "type": "object",
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError"
+      }
+    }
+  }
+}

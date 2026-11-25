@@ -1,0 +1,9 @@
+{
+  "name": "Crash Contour",
+  "dockerComposeFile": ["../compose.yaml", "compose.yaml"],
+  "service": "app",
+  "workspaceFolder": "/workspaces/crash-contour",
+  "remoteUser": "node",
+  "forwardPorts": [3000],
+  "postCreateCommand": "npm ci && uv sync --locked --group dev"
+}

@@ -1,0 +1,9 @@
+.local/
+data/
+.next/
+.venv/
+uv.lock
+openapi.json
+src/lib/api-schema.ts
+.migration-bootstrap/
+.import_linter_cache/

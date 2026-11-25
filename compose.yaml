@@ -1,0 +1,18 @@
+services:
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_USER: crash_contour
+      POSTGRES_PASSWORD: crash_contour
+      POSTGRES_DB: crash_contour
+    ports:
+      - "127.0.0.1:55432:5432"
+    volumes:
+      - crash-contour-postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U crash_contour -d crash_contour"]
+      interval: 2s
+      timeout: 3s
+      retries: 20
+volumes:
+  crash-contour-postgres:

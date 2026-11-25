@@ -1,0 +1,60 @@
+[project]
+name = "crash-contour"
+version = "0.1.0"
+requires-python = ">=3.13,<3.14"
+dependencies = [
+  "fastapi>=0.115,<1",
+  "psycopg[binary]>=3.2,<4",
+  "pydantic-settings>=2.8,<3",
+  "sqlalchemy>=2.0,<3",
+]
+
+[dependency-groups]
+migrate = ["alembic>=1.15,<2"]
+dev = [
+  "lxml>=6,<7",
+  "httpx2>=2,<3",
+  "import-linter>=2.4,<3",
+  "pytest>=8,<10",
+  "pyproj>=3.7,<4",
+  "pyshp>=3.0,<4",
+  "ruff>=0.11,<1",
+  "shapely>=2.1,<3",
+  "uvicorn>=0.34,<1",
+  "mypy>=1.15,<3",
+]
+
+[tool.uv]
+package = false
+default-groups = []
+
+[tool.ruff]
+target-version = "py313"
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
+
+[tool.importlinter]
+root_package = "backend"
+include_external_packages = true
+
+[[tool.importlinter.contracts]]
+name = "Dependencies point inward"
+type = "layers"
+layers = [
+  "backend.crash_contour.entrypoints",
+  "backend.crash_contour.infrastructure",
+  "backend.crash_contour.application",
+  "backend.crash_contour.domain",
+]
+
+[[tool.importlinter.contracts]]
+name = "Frameworks stay outside the core"
+type = "forbidden"
+source_modules = ["backend.crash_contour.domain", "backend.crash_contour.application"]
+forbidden_modules = ["fastapi", "pydantic_settings", "sqlalchemy", "psycopg", "shapely", "pyproj", "lxml"]
