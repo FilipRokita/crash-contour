@@ -13,9 +13,9 @@
 </p>
 
 <p align="center">
-  <a href="#run-locally">Run locally</a> ·
-  <a href="#data-and-limits">Data</a> ·
-  <a href="#documentation">Documentation</a>
+  <a href="#-run-locally">Run locally</a> ·
+  <a href="#-data-and-limits">Data</a> ·
+  <a href="#-documentation">Documentation</a>
 </p>
 
 <p align="center">
@@ -26,7 +26,18 @@
   <sub>Figures from the verified local import. Full-size views: <a href="docs/images/desktop.png">desktop</a> · <a href="docs/images/mobile.png">mobile</a>.</sub>
 </p>
 
-## What you can explore
+## 📖 Table of contents
+
+1. [🧭 What you can explore](#-what-you-can-explore)
+2. [📊 Data and limits](#-data-and-limits)
+3. [🧱 How it works](#-how-it-works)
+4. [💻 Run locally](#-run-locally)
+5. [🚀 Run on a host](#-run-on-a-host)
+6. [🌐 Live demo infrastructure](#-live-demo-infrastructure)
+7. [🧪 Development](#-development)
+8. [📚 Documentation](#-documentation)
+
+## 🧭 What you can explore
 
 - **Browse by year and event type.** Switch between crashes and collisions and see where they were assigned across the surveyed network.
 - **Look up a road.** Search by number, pick a segment, and see its event counts, length and reference traffic.
@@ -34,7 +45,7 @@
 
 The map requires WebGL 2. The road list remains available when the map cannot run.
 
-## Data and limits
+## 📊 Data and limits
 
 Crash Contour assigns historical events to the **GPR 2020/21 reference network**. The 2018–2024 import matched events on 1,706 of the 2,290 mapped segments. Grey roads and dashes indicate unavailable counts. A zero is shown only when coverage for that segment and year has been verified.
 
@@ -57,7 +68,7 @@ Review the report, then rerun without `--dry-run` to activate the validated aggr
 
 </details>
 
-## How it works
+## 🧱 How it works
 
 ```mermaid
 flowchart LR
@@ -77,7 +88,7 @@ Python matches events and computes statistics. FastAPI serves the active dataset
 | Storage        | PostgreSQL 17, SQLAlchemy, psycopg, Alembic                                     |
 | Checks         | Ruff, mypy, import-linter, pytest, ESLint, Prettier, Playwright, GitHub Actions |
 
-## Run locally
+## 💻 Run locally
 
 Use Docker and VS Code with the Dev Containers extension.
 
@@ -121,7 +132,36 @@ npm run dev
 
 </details>
 
-## Development
+## 🚀 Run on a host
+
+1. **Create a PostgreSQL database.** Create a Neon project and prepare a read-only login for the API and a direct connection with write access for migrations and imports.
+2. **Connect Vercel to GitHub.** Import this repository, keep the Next.js preset, and set `main` as the production branch. Enable **Automatically expose System Environment Variables** in Vercel so the build can identify a production deployment from `main`.
+3. **Set the Production variables in Vercel.**
+
+   | Variable                | Usage                                                                      |
+   | :---------------------- | :------------------------------------------------------------------------- |
+   | `DATABASE_URL`          | Read-only PostgreSQL connection for FastAPI                                |
+   | `DATABASE_WRITE_URL`    | Direct writable PostgreSQL connection for Alembic and the offline importer |
+   | `CONTACT_EMAIL`         | Optional public contact email                                              |
+   | `NEXT_PUBLIC_MAP_STYLE` | Optional MapLibre style URL, defaults to OpenFreeMap                       |
+
+4. **Deploy and load data.** The production build runs pending migrations. After the schema is ready, run the import locally with `DATABASE_WRITE_URL` set to the direct Neon connection. Start with the dry run under [Data and limits](#-data-and-limits).
+5. **Check the deployment.** Open `/api/health`, `/api/dataset`, and the map. If you want a custom domain, add it in Vercel and add the DNS records Vercel shows in Cloudflare.
+
+See the [deployment guide](docs/deployment.md) for database permissions and preview environments.
+
+## 🌐 Live demo infrastructure
+
+The live demo is planned.
+
+| Component         | Provider                                               | Role                                                                    |
+| :---------------- | :----------------------------------------------------- | :---------------------------------------------------------------------- |
+| Application       | [Vercel](https://vercel.com/)                          | Next.js and FastAPI hosting, with migrations during production builds   |
+| Database          | [Neon](https://neon.com/)                              | PostgreSQL for road geometry, dataset versions and aggregate statistics |
+| DNS               | [Cloudflare](https://www.cloudflare.com/)              | DNS for the optional custom domain                                      |
+| Repository and CI | [GitHub](https://github.com/FilipRokita/crash-contour) | Source code, GitHub Actions, and the `main` branch Vercel deploys       |
+
+## 🧪 Development
 
 <details>
 <summary>Checks and browser tests</summary>
@@ -143,20 +183,13 @@ Set `TEST_DATABASE_URL` to an isolated PostgreSQL database and migrate it to ena
 </details>
 
 <details>
-<summary>Environment variables and production build</summary>
+<summary>Preview a production build locally</summary>
 
-| Variable                | Usage                                                           |
-| :---------------------- | :-------------------------------------------------------------- |
-| `DATABASE_URL`          | PostgreSQL connection for FastAPI reads                         |
-| `DATABASE_WRITE_URL`    | Direct writable connection for Alembic and the offline importer |
-| `CONTACT_EMAIL`         | Optional public contact email                                   |
-| `NEXT_PUBLIC_MAP_STYLE` | Optional MapLibre style URL, defaults to OpenFreeMap            |
-
-Run `npm run build` and `npm run start` to preview the production build locally. Both the development and production commands serve the web app and FastAPI from the same origin. The repository is configured for Vercel deployments from `main`, with migrations run at build time. See the [deployment guide](docs/deployment.md) for setup.
+Run `npm run build` and `npm run start` after preparing the local database. Both `npm run dev` and `npm run start` serve the web app and FastAPI from the same origin.
 
 </details>
 
-## Documentation
+## 📚 Documentation
 
 | Guide                                          | What it covers                                              |
 | :--------------------------------------------- | :---------------------------------------------------------- |
