@@ -44,3 +44,8 @@ jobs:
       - run: npm run data:seed && npm run build
       - run: npx playwright install --with-deps chromium
       - run: npm run test:e2e
+      - name: Build and check the Dev Container
+        run: |
+          docker compose -f compose.yaml -f .devcontainer/compose.yaml config --quiet
+          docker build -t crash-contour-devcontainer .devcontainer
+          docker run --rm crash-contour-devcontainer sh -c 'node --version && uv run --offline --no-project --python 3.13 python --version'
