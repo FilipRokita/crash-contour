@@ -1,43 +1,49 @@
-# Crash Contour
+<h1 align="center">Crash Contour</h1>
 
-Explore historical crashes and collisions along surveyed national roads in Poland. Select a year, search for a road, and inspect assigned events and traffic measurements by segment.
+<p align="center">
+  Explore crashes and collisions along surveyed national roads in Poland.
+</p>
 
-## Preview
+<p align="center">
+  <img src="https://img.shields.io/badge/Next.js-171623?logo=nextdotjs&amp;logoColor=white" alt="Next.js">
+  <img src="https://img.shields.io/badge/Python_3.13-171623?logo=python&amp;logoColor=b4a2ff" alt="Python 3.13">
+  <img src="https://img.shields.io/badge/FastAPI-171623?logo=fastapi&amp;logoColor=b4a2ff" alt="FastAPI">
+  <img src="https://img.shields.io/badge/PostgreSQL_17-171623?logo=postgresql&amp;logoColor=b4a2ff" alt="PostgreSQL 17">
+  <img src="https://img.shields.io/badge/MapLibre_GL_JS-171623?logo=maplibre&amp;logoColor=b4a2ff" alt="MapLibre GL JS">
+</p>
 
-![Countrywide explorer on desktop](docs/images/desktop.png)
+<p align="center">
+  <a href="#run-locally">Run locally</a> ·
+  <a href="#data-and-limits">Data</a> ·
+  <a href="#documentation">Documentation</a>
+</p>
 
-[Mobile preview with a selected segment](docs/images/mobile.png)
+<p align="center">
+  <img src="docs/images/showcase.png" alt="Crash Contour showing surveyed roads across Poland on desktop and a selected A4 segment on mobile" width="960">
+  <br>
+  <strong>2018–2024</strong>&emsp;<strong>2,290 mapped segments</strong>&emsp;<strong>173,248 assigned events</strong>
+  <br>
+  <sub>Figures from the verified local import. Full-size views: <a href="docs/images/desktop.png">desktop</a> · <a href="docs/images/mobile.png">mobile</a>.</sub>
+</p>
+
+## What you can explore
+
+- **Browse by year and event type.** Switch between crashes and collisions and see where they were assigned across the surveyed network.
+- **Look up a road.** Search by number, pick a segment, and see its event counts, length and reference traffic.
+- **Share a view.** The URL keeps the selected year, event type, road filter and segment.
 
 The map requires WebGL 2. The road list remains available when the map cannot run.
 
-## Stack
+## Data and limits
 
-| Area              | Technology                                                                |
-| ----------------- | ------------------------------------------------------------------------- |
-| Backend           | Python 3.13, FastAPI, Pydantic                                            |
-| Geospatial import | Shapely, pyproj, PyShp, streaming XML and CSV                             |
-| Storage           | PostgreSQL 17, SQLAlchemy, psycopg, Alembic, Neon in production           |
-| Frontend          | Next.js App Router, React, TypeScript, Tailwind CSS                       |
-| Maps              | MapLibre GL JS, OpenFreeMap                                               |
-| Quality           | Ruff, import-linter, pytest, ESLint, Prettier, Playwright, GitHub Actions |
-| Tooling           | Node.js 24, npm, uv, VS Code Dev Containers                               |
+Crash Contour assigns historical events to the **GPR 2020/21 reference network**. The 2018–2024 import matched events on 1,706 of the 2,290 mapped segments. Grey roads and dashes indicate unavailable counts. A zero is shown only when coverage for that segment and year has been verified.
 
-## Run locally
+See [Data import and interpretation](docs/data.md) for input formats, matching rules, coverage and the verified totals by year.
 
-Copy `.env.example` to `.env` before choosing **Dev Containers: Reopen in Container**. The base image provides Python 3.13 on Debian Trixie and a Dev Containers feature adds Node.js 24. On creation, `setup.sh` provisions PostgreSQL 17 and installs the locked dependencies. On each start, `start.sh` brings PostgreSQL up on port 55432 and applies migrations. If installation fails, rerun `bash .devcontainer/setup.sh` inside the container. Rebuilding the container resets its local databases.
+<details>
+<summary>Import real data</summary>
 
-```sh
-npm run data:seed
-npm run dev
-```
-
-Open [localhost:3000](http://localhost:3000). If VS Code has not forwarded port 3000, forward it from the **Ports** panel and use the displayed address. The seed contains clearly labeled fictional results. Outside the container, use Node 24, Python 3.13 with uv, and `docker compose up -d --wait db`. Copy `.env.example` to `.env`, run `npm ci` and `uv sync --locked --group dev`, then run `npm run db:migrate` before the commands above.
-
-Use `npm run build` and `npm run start` to preview the production build locally. Both dev and start launch Next.js and FastAPI. The browser uses the same origin for the page and API.
-
-## Import and maintain data
-
-Run the Python importer locally with prepared inputs. Start with a dry run and read the coverage report before publishing:
+Start with a dry run against prepared input files:
 
 ```sh
 npm run data:import -- \
@@ -47,20 +53,78 @@ npm run data:import -- \
   --report data/coverage.json --dry-run
 ```
 
-Remove `--dry-run` to activate the validated aggregates. Use `npm run data:rollback` to restore the previous version and `npm run data:prune` to delete superseded versions. [Input formats, validation and limitations](docs/data.md)
+Review the report, then rerun without `--dry-run` to activate the validated aggregates. Use `npm run data:rollback` to restore the previous version or `npm run data:prune` to delete archived versions.
 
-## Configuration and delivery
+</details>
 
-| Variable                | Usage                                                         |
-| ----------------------- | ------------------------------------------------------------- |
-| `DATABASE_URL`          | PostgreSQL read connection for FastAPI                        |
-| `DATABASE_WRITE_URL`    | Direct writable connection for Alembic and the local importer |
-| `CONTACT_EMAIL`         | Optional public contact email                                 |
-| `NEXT_PUBLIC_MAP_STYLE` | Optional MapLibre style URL, defaults to OpenFreeMap          |
+## How it works
 
-The owner connects the private repository to Vercel with `main` as the production branch. The repository configuration serves Next.js and FastAPI and applies production migrations before promotion. [Production setup](docs/deployment.md)
+```mermaid
+flowchart LR
+    Inputs["Events and GPR survey"] --> Import["Python importer"]
+    Import --> DB[("PostgreSQL")]
+    DB --> API["FastAPI"]
+    API --> Web["Next.js and MapLibre"]
+```
+
+Python matches events and computes statistics. FastAPI serves the active dataset, and Next.js combines the road geometry and annual statistics on the map. OpenAPI keeps the Python and TypeScript contracts in sync.
+
+| Layer          | Stack                                                                           |
+| :------------- | :------------------------------------------------------------------------------ |
+| Web            | Next.js App Router, React, TypeScript, Tailwind CSS                             |
+| Map            | MapLibre GL JS, OpenFreeMap                                                     |
+| API and import | Python 3.13, FastAPI, Pydantic, Shapely, pyproj, PyShp                          |
+| Storage        | PostgreSQL 17, SQLAlchemy, psycopg, Alembic                                     |
+| Checks         | Ruff, mypy, import-linter, pytest, ESLint, Prettier, Playwright, GitHub Actions |
+
+## Run locally
+
+Use Docker and VS Code with the Dev Containers extension.
+
+1. **Create the environment file.** The example values work locally.
+
+   ```sh
+   cp .env.example .env
+   ```
+
+2. **Open the project in the container.** Run **Dev Containers: Reopen in Container** in VS Code. The first setup installs Node 24 and the locked dependencies. Each start brings PostgreSQL up and applies migrations.
+3. **Try the app.** Seed a fresh local database with the fictional demo, then start Next.js and FastAPI.
+
+   ```sh
+   npm run data:seed
+   npm run dev
+   ```
+
+Open [localhost:3000](http://localhost:3000). If needed, forward port 3000 from the **Ports** panel in VS Code. Skip the demo seed if you already have a dataset you want to use.
+
+<details>
+<summary>Run outside the container</summary>
+
+Use Node 24, Python 3.13, uv and Docker. From the repository root:
+
+```sh
+cp .env.example .env
+docker compose up -d --wait db
+npm ci
+uv sync --locked --group dev
+npm run db:migrate
+npm run data:seed
+npm run dev
+```
+
+</details>
+
+<details>
+<summary>Dev Container setup and troubleshooting</summary>
+
+`setup.sh` provisions PostgreSQL 17 and installs the locked dependencies when the container is created. At startup, `start.sh` starts PostgreSQL on port 55432 and applies migrations. After a failed installation, rerun `bash .devcontainer/setup.sh` inside the container. Rebuilding the container resets its local databases.
+
+</details>
 
 ## Development
+
+<details>
+<summary>Checks and browser tests</summary>
 
 ```sh
 uv run --group dev ruff check .
@@ -74,4 +138,28 @@ npm run build
 npm run test:e2e
 ```
 
-Set `TEST_DATABASE_URL` to an isolated PostgreSQL database and run migrations against it to enable the integration suite. Browser tests use the seeded demo. Install Chromium with `npx playwright install --with-deps chromium` before the first run. Check UI changes on desktop and mobile. [Architecture](docs/architecture.md)
+Set `TEST_DATABASE_URL` to an isolated PostgreSQL database and migrate it to enable integration tests. Browser tests use the seeded demo. Install Chromium once with `npx playwright install --with-deps chromium`, and check UI changes on desktop and mobile.
+
+</details>
+
+<details>
+<summary>Environment variables and production build</summary>
+
+| Variable                | Usage                                                           |
+| :---------------------- | :-------------------------------------------------------------- |
+| `DATABASE_URL`          | PostgreSQL connection for FastAPI reads                         |
+| `DATABASE_WRITE_URL`    | Direct writable connection for Alembic and the offline importer |
+| `CONTACT_EMAIL`         | Optional public contact email                                   |
+| `NEXT_PUBLIC_MAP_STYLE` | Optional MapLibre style URL, defaults to OpenFreeMap            |
+
+Run `npm run build` and `npm run start` to preview the production build locally. Both the development and production commands serve the web app and FastAPI from the same origin. The repository is configured for Vercel deployments from `main`, with migrations run at build time. See the [deployment guide](docs/deployment.md) for setup.
+
+</details>
+
+## Documentation
+
+| Guide                                          | What it covers                                              |
+| :--------------------------------------------- | :---------------------------------------------------------- |
+| [Architecture](docs/architecture.md)           | Backend layers, API contract, dataset versions and rollback |
+| [Data import and interpretation](docs/data.md) | Input files, event matching, coverage and verified results  |
+| [Deployment](docs/deployment.md)               | Vercel, environment variables and database permissions      |
