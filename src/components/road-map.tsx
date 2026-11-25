@@ -1,12 +1,23 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import maplibregl, {
+import {
+  AttributionControl,
+  LngLatBounds,
+  Map as MapLibreMap,
+  setWorkerUrl,
   type GeoJSONSource,
   type LngLatBoundsLike,
 } from "maplibre-gl";
 import { LocateFixed, Minus, Plus } from "lucide-react";
 import type { AnnualResult, RoadSegment, EventKind } from "@/lib/api";
+
+setWorkerUrl(
+  new URL(
+    "maplibre-gl/dist/maplibre-gl-worker.mjs",
+    import.meta.url,
+  ).toString(),
+);
 
 const POLAND_VIEW: LngLatBoundsLike = [
   [13.8, 48.6],
@@ -30,7 +41,7 @@ export function RoadMap({
   onSelect: (id: string) => void;
 }) {
   const container = useRef<HTMLDivElement>(null);
-  const map = useRef<maplibregl.Map | null>(null);
+  const map = useRef<MapLibreMap | null>(null);
   const onSelectRef = useRef(onSelect);
   const [ready, setReady] = useState(false);
   const [unavailable, setUnavailable] = useState(false);
@@ -41,9 +52,9 @@ export function RoadMap({
 
   useEffect(() => {
     if (!container.current) return;
-    let instance: maplibregl.Map;
+    let instance: MapLibreMap;
     try {
-      instance = new maplibregl.Map({
+      instance = new MapLibreMap({
         container: container.current,
         style:
           process.env.NEXT_PUBLIC_MAP_STYLE ||
@@ -66,7 +77,7 @@ export function RoadMap({
     }
     map.current = instance;
     instance.addControl(
-      new maplibregl.AttributionControl({ compact: true }),
+      new AttributionControl({ compact: true }),
       "bottom-left",
     );
     instance.once("error", () => {
@@ -166,7 +177,7 @@ export function RoadMap({
     const target = selected
       ? [selected]
       : segments.filter((segment) => segment.properties.road.startsWith(road));
-    const bounds = new maplibregl.LngLatBounds();
+    const bounds = new LngLatBounds();
     for (const segment of target) {
       const geometry = segment.geometry;
       const coordinates =

@@ -8,6 +8,8 @@ Explore historical crashes and collisions along surveyed national roads in Polan
 
 [Mobile preview with a selected segment](docs/images/mobile.png)
 
+The map requires WebGL 2. The road list remains available when the map cannot run.
+
 ## Stack
 
 | Area              | Technology                                                                |

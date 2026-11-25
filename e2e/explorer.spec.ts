@@ -21,7 +21,13 @@ test.beforeEach(async ({ page }) => {
 test("select and share a segment, display data coverage, and use methodology", async ({
   page,
 }) => {
-  await page.goto("/");
+  await Promise.all([
+    page.waitForEvent("worker", (worker) =>
+      worker.url().includes("maplibre-gl-worker"),
+    ),
+    page.goto("/"),
+  ]);
+  await expect(page.locator(".maplibregl-canvas")).toBeVisible();
   await expect(page.getByText("Data coverage: 2020–2024")).toBeVisible();
   await page.getByRole("combobox", { name: "Year" }).selectOption("2021");
   await page.getByRole("button", { name: "Collisions", exact: true }).click();
