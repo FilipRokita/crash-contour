@@ -72,4 +72,4 @@ npm run build
 npm run test:e2e
 ```
 
-Set `TEST_DATABASE_URL` to an isolated PostgreSQL database and run migrations against it to enable the integration suite. Browser tests use the seeded demo. Install Chromium with `npx playwright install --with-deps chromium` before the first run. [Architecture](docs/architecture.md) · [Security](SECURITY.md)
+Set `TEST_DATABASE_URL` to an isolated PostgreSQL database and run migrations against it to enable the integration suite. Browser tests use the seeded demo. Install Chromium with `npx playwright install --with-deps chromium` before the first run. [Architecture](docs/architecture.md)
