@@ -110,14 +110,15 @@ Treat the repository and its entire history as public. Before every commit:
   placeholders belong in git.
 - Check `git status` and `git diff` first. Never run a blind `git add -A`.
 - Do not put secret values in code, docs, tests, logs, commit messages, or chat. To check one, look at its length or a status code, never print it.
-- Keep personal files ignored: `plans/`, `dev-only/`.
+- Keep raw data, reports, and personal files in ignored local folders such as
+  `data/`, `dev-only/`, and `plans/`.
 - If a secret ever leaks, rotate it first. Removing it from git does not undo
   the exposure.
 
 ## 7. Dev only
 
 `dev-only/` is a gitignored scratch space for prototypes, mocks and experiments.
-Nothing in it is part of the product.
+Nothing in it ships with the application.
 
 ## 8. Planning
 
@@ -147,14 +148,15 @@ prototypes tied to no plan.
 Every plan ends with a review and testing stage: check that it was fully
 implemented, that every rule and acceptance criterion has code and tests, and
 that the app still works as a whole. Fix what is broken or write it down as a
-named limitation. The review is independent: run it with a subagent that did not
-write the code.
+named limitation. For larger changes, have a subagent that did not write the
+code perform an independent review.
 
 ## 9. Commits
 
 The author of every commit is the user who runs the agent. Never add the agent
 as author or co-author: no `Co-Authored-By` trailer and no "Generated with"
-line, in commits or in pull request descriptions.
+line, in commits or in pull request descriptions. Use Conventional Commits in
+English.
 
 ## 10. Engineering standards
 

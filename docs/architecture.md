@@ -10,6 +10,10 @@ Python owns the data pipeline and web API. Next.js renders the contract and mana
 | Entry points   | FastAPI, OpenAPI export and offline CLI                                |
 | Frontend       | Map rendering, accessible road list, URL filters and methodology       |
 
+Backend dependencies point inward from `entrypoints` through `infrastructure` and `application` to `domain`. The domain uses only the Python standard library and its own modules. CI checks the layer boundaries with import-linter.
+
+After changing the API contract, run `npm run api:types` to regenerate `openapi.json` and `src/lib/api-schema.ts`. CI checks that both files are up to date.
+
 The map loads a dataset manifest, immutable segment geometry and one year of statistics. Geometry and statistics share a version identifier. A failed update leaves the previous active snapshot untouched. PostgreSQL transactions and advisory locks serialize writes. Two snapshots are retained to support rollback.
 
 The runtime uses standard PostgreSQL and ordinary HTTP. Vercel is an adapter around the same FastAPI application used locally. The API function excludes importer data and geospatial tooling. The browser receives the computed metrics through the HTTP contract.

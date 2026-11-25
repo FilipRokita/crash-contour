@@ -15,5 +15,6 @@ playwright-report/
 test-results/
 data/
 /dev-only/
+/plans/
 .migration-bootstrap/
 .import_linter_cache/

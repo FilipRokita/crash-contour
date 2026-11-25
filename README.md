@@ -64,7 +64,7 @@ The owner connects the private repository to Vercel with `main` as the productio
 uv run --group dev ruff check .
 uv run --group dev ruff format --check .
 uv run --group dev lint-imports
-uv run --group dev pytest
+uv run --locked --group dev pytest
 npm run lint
 npm run format:check
 npm run typecheck
@@ -72,4 +72,4 @@ npm run build
 npm run test:e2e
 ```
 
-Set `TEST_DATABASE_URL` to an isolated PostgreSQL database and run migrations against it to enable the integration suite. Browser tests use the seeded demo. Install Chromium with `npx playwright install --with-deps chromium` before the first run. [Architecture](docs/architecture.md)
+Set `TEST_DATABASE_URL` to an isolated PostgreSQL database and run migrations against it to enable the integration suite. Browser tests use the seeded demo. Install Chromium with `npx playwright install --with-deps chromium` before the first run. Check UI changes on desktop and mobile. [Architecture](docs/architecture.md)
