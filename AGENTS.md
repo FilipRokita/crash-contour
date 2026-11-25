@@ -106,7 +106,7 @@ stale. Keep agent guidance in `AGENTS.md`.
   `npm run data:seed` for the demo and `npm run data:import` for local inputs.
 - Run `uv run --locked --group dev pytest` for the backend and the relevant npm checks for the frontend.
   Check desktop and mobile for UI changes. CI also verifies the production
-  build, the API contract and the Dev Container.
+  build and the API contract.
 - The owner connects Vercel. Production pushes to `main` run the deployment
   build and migrations. Keep local imports separate from deployment.
 
