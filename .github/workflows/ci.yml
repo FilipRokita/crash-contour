@@ -46,19 +46,13 @@ jobs:
       - run: npm run test:e2e
       - name: Check the Dev Container lifecycle
         run: |
-          npx --yes @devcontainers/cli@0.91.0 up --workspace-folder . --skip-post-create
+          cp .env.example .env
+          npx --yes @devcontainers/cli@0.91.0 up --workspace-folder .
           npx --yes @devcontainers/cli@0.91.0 exec --workspace-folder . bash -c '
             set -e
-            test ! -e /var/lib/crash-contour/devcontainer-ready
-            if setup_error=$(bash .devcontainer/start.sh 2>&1); then
-              echo "Startup should require local configuration" >&2
-              exit 1
-            fi
-            grep -F "Missing .env." <<< "$setup_error"
-            cp .env.example .env
-            bash .devcontainer/start.sh
-            test -f /var/lib/crash-contour/devcontainer-ready
             test "$(node --version | cut -d. -f1)" = v24
+            test -x .venv/bin/python
+            test -x node_modules/.bin/next
             uv run --locked --group dev python -c "import sys; assert sys.version_info[:2] == (3, 13)"
             npm run data:seed
             pg_ctlcluster 17 main stop

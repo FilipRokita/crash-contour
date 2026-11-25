@@ -2,12 +2,6 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-# Debian trixie ships PostgreSQL 17. The cluster lives in the container.
-if [[ $(dpkg-query -W -f='${Status}' postgresql-17 2>/dev/null || true) != "install ok installed" ]]; then
-  apt-get update
-  DEBIAN_FRONTEND=noninteractive apt-get install -y postgresql-17
-fi
-
 # Match .env.example and the optional host-side Compose port.
 cluster_port=$(pg_lsclusters -h | awk '$1 == 17 && $2 == "main" {print $3}')
 if [[ -z "$cluster_port" ]]; then

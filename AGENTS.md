@@ -101,7 +101,7 @@ stale. Keep agent guidance in `AGENTS.md`.
 
 - The Dev Container follows the shared repository convention. Its lifecycle
   scripts provision PostgreSQL and install dependencies on creation. On every
-  start, they finish any incomplete setup, start PostgreSQL and apply migrations.
+  start, they start PostgreSQL and apply migrations.
 - Use `npm run dev` to start Next.js and FastAPI together. Use
   `npm run data:seed` for the demo and `npm run data:import` for local inputs.
 - Run `uv run --locked --group dev pytest` for the backend and the relevant npm checks for the frontend.

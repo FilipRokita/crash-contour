@@ -2,20 +2,12 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-if [[ ! -f .env ]]; then
-  echo "Missing .env. Create it first with: cp .env.example .env" >&2
-  exit 1
+# Debian trixie ships PostgreSQL 17.
+if [[ $(dpkg-query -W -f='${Status}' postgresql-17 2>/dev/null || true) != "install ok installed" ]]; then
+  apt-get update
+  DEBIAN_FRONTEND=noninteractive apt-get install -y postgresql-17
 fi
 
-ready_file=/var/lib/crash-contour/devcontainer-ready
-if [[ -f "$ready_file" && -x /usr/lib/postgresql/17/bin/postgres &&
-      -x .venv/bin/python && -x node_modules/.bin/next ]] &&
-   command -v uv >/dev/null 2>&1; then
-  exit 0
-fi
-
-# Record completion only after all dependencies are installed.
-rm -f "$ready_file"
 bash .devcontainer/db-setup.sh
 
 # Keep the tool isolated from the base Python interpreter.
@@ -24,4 +16,3 @@ python -m venv /opt/crash-contour-tools
 ln -sf /opt/crash-contour-tools/bin/uv /usr/local/bin/uv
 uv sync --locked --group dev
 npm ci
-install -D /dev/null "$ready_file"
