@@ -118,7 +118,8 @@ export interface components {
             type: "Feature";
             /** Id */
             id: string;
-            geometry: components["schemas"]["LineGeometry"];
+            /** Geometry */
+            geometry: components["schemas"]["LineGeometry"] | components["schemas"]["MultiLineGeometry"];
             properties: components["schemas"]["SegmentProperties"];
         };
         /** GeometryCollection */
@@ -146,12 +147,15 @@ export interface components {
         /** LineGeometry */
         LineGeometry: {
             /**
-             * Type
+             * @description discriminator enum property added by openapi-typescript
              * @enum {string}
              */
-            type: "LineString" | "MultiLineString";
+            type: "LineString";
             /** Coordinates */
-            coordinates: unknown[];
+            coordinates: [
+                number,
+                number
+            ][];
         };
         /** Manifest */
         Manifest: {
@@ -169,6 +173,19 @@ export interface components {
             legends: {
                 [key: string]: components["schemas"]["LegendBand"][];
             };
+        };
+        /** MultiLineGeometry */
+        MultiLineGeometry: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "MultiLineString";
+            /** Coordinates */
+            coordinates: [
+                number,
+                number
+            ][][];
         };
         /** SegmentProperties */
         SegmentProperties: {

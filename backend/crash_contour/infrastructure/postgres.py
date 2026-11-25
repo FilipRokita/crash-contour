@@ -7,6 +7,8 @@ from sqlalchemy.dialects.postgresql import JSONB
 from ..application.ports import DatasetInfo, Snapshot
 from ..domain.models import AnnualStats
 
+DATASET_WRITE_LOCK = 1968629101
+
 metadata = sa.MetaData()
 datasets = sa.Table(
     "datasets",
@@ -72,6 +74,10 @@ def engine_for(url: str) -> sa.Engine:
         max_overflow=2,
         connect_args={"connect_timeout": 8, "prepare_threshold": None},
     )
+
+
+def lock_dataset_writes(conn: sa.Connection) -> None:
+    conn.execute(sa.select(sa.func.pg_advisory_xact_lock(DATASET_WRITE_LOCK)))
 
 
 class PostgresDatasets:
@@ -174,7 +180,7 @@ class PostgresDatasets:
 
     def publish(self, snapshot: Snapshot) -> bool:
         with self.engine.begin() as conn:
-            self._lock(conn)
+            lock_dataset_writes(conn)
             if conn.scalar(sa.select(datasets.c.id).where(datasets.c.id == snapshot.id)):
                 return False
             conn.execute(
@@ -201,7 +207,7 @@ class PostgresDatasets:
 
     def rollback(self) -> bool:
         with self.engine.begin() as conn:
-            self._lock(conn)
+            lock_dataset_writes(conn)
             previous = conn.scalar(sa.select(datasets.c.id).where(datasets.c.state == "previous"))
             if previous is None:
                 return False
@@ -210,16 +216,12 @@ class PostgresDatasets:
 
     def prune(self) -> int:
         with self.engine.begin() as conn:
-            self._lock(conn)
+            lock_dataset_writes(conn)
             return self._prune(conn)
 
     @staticmethod
     def _prune(conn: sa.Connection) -> int:
         return conn.execute(datasets.delete().where(datasets.c.state == "archived")).rowcount
-
-    @staticmethod
-    def _lock(conn: sa.Connection) -> None:
-        conn.execute(sa.text("SELECT pg_advisory_xact_lock(1968629101)"))
 
     @staticmethod
     def _activate(conn: sa.Connection, snapshot_id: str) -> None:

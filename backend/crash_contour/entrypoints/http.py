@@ -2,8 +2,9 @@ from dataclasses import asdict
 from typing import Annotated, Literal
 
 from fastapi import FastAPI, HTTPException, Path, Response
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 from sqlalchemy.exc import SQLAlchemyError
+from starlette.middleware.gzip import GZipMiddleware
 
 from ..application.ports import DatasetReader
 from ..domain.models import BANDS, AnnualStats, EventKind, band_color
@@ -40,14 +41,19 @@ class SegmentProperties(BaseModel):
 
 
 class LineGeometry(BaseModel):
-    type: Literal["LineString", "MultiLineString"]
-    coordinates: list
+    type: Literal["LineString"]
+    coordinates: list[tuple[float, float]]
+
+
+class MultiLineGeometry(BaseModel):
+    type: Literal["MultiLineString"]
+    coordinates: list[list[tuple[float, float]]]
 
 
 class Feature(BaseModel):
     type: Literal["Feature"]
     id: str
-    geometry: LineGeometry
+    geometry: Annotated[LineGeometry | MultiLineGeometry, Field(discriminator="type")]
     properties: SegmentProperties
 
 
@@ -106,6 +112,8 @@ def create_app(reader: DatasetReader | None = None) -> FastAPI:
         redoc_url=None,
         openapi_url="/api/openapi.json",
     )
+
+    app.add_middleware(GZipMiddleware, minimum_size=1024)
 
     def repository() -> DatasetReader:
         if reader is not None:

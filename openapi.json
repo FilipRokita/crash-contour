@@ -255,7 +255,22 @@
             "title": "Id"
           },
           "geometry": {
-            "$ref": "#/components/schemas/LineGeometry"
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/LineGeometry"
+              },
+              {
+                "$ref": "#/components/schemas/MultiLineGeometry"
+              }
+            ],
+            "title": "Geometry",
+            "discriminator": {
+              "propertyName": "type",
+              "mapping": {
+                "LineString": "#/components/schemas/LineGeometry",
+                "MultiLineString": "#/components/schemas/MultiLineGeometry"
+              }
+            }
           },
           "properties": {
             "$ref": "#/components/schemas/SegmentProperties"
@@ -327,14 +342,23 @@
         "properties": {
           "type": {
             "type": "string",
-            "enum": [
-              "LineString",
-              "MultiLineString"
-            ],
+            "const": "LineString",
             "title": "Type"
           },
           "coordinates": {
-            "items": {},
+            "items": {
+              "prefixItems": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                }
+              ],
+              "type": "array",
+              "maxItems": 2,
+              "minItems": 2
+            },
             "type": "array",
             "title": "Coordinates"
           }
@@ -395,6 +419,41 @@
           "legends"
         ],
         "title": "Manifest"
+      },
+      "MultiLineGeometry": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "MultiLineString",
+            "title": "Type"
+          },
+          "coordinates": {
+            "items": {
+              "items": {
+                "prefixItems": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "number"
+                  }
+                ],
+                "type": "array",
+                "maxItems": 2,
+                "minItems": 2
+              },
+              "type": "array"
+            },
+            "type": "array",
+            "title": "Coordinates"
+          }
+        },
+        "type": "object",
+        "required": [
+          "type",
+          "coordinates"
+        ],
+        "title": "MultiLineGeometry"
       },
       "SegmentProperties": {
         "properties": {

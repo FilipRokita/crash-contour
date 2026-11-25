@@ -678,3 +678,9 @@ select,
     max-width: 265px;
   }
 }
+
+@media (max-width: 760px) {
+  .map-panel:has(.detail) :is(.legend, .map-controls) {
+    display: none;
+  }
+}

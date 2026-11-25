@@ -2,6 +2,12 @@
 
 Explore historical crashes and collisions along surveyed national roads in Poland. Select a year, search for a road, and inspect assigned events and traffic measurements by segment.
 
+## Preview
+
+![Countrywide explorer on desktop](docs/images/desktop.png)
+
+[Mobile preview with a selected segment](docs/images/mobile.png)
+
 ## Stack
 
 | Area              | Technology                                                                |
@@ -67,4 +73,4 @@ npm run build
 npm run test:e2e
 ```
 
-Set `TEST_DATABASE_URL` to an isolated PostgreSQL database and run migrations against it to enable the integration suite. Browser tests use the seeded demo. [Architecture](docs/architecture.md) · [Security](SECURITY.md)
+Set `TEST_DATABASE_URL` to an isolated PostgreSQL database and run migrations against it to enable the integration suite. Browser tests use the seeded demo. Install Chromium with `npx playwright install --with-deps chromium` before the first run. [Architecture](docs/architecture.md) · [Security](SECURITY.md)

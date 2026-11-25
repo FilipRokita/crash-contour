@@ -12,4 +12,4 @@ Python owns the data pipeline and web API. Next.js renders the contract and mana
 
 The map loads a dataset manifest, immutable segment geometry and one year of statistics. Geometry and statistics share a version identifier. A failed update leaves the previous active snapshot untouched. PostgreSQL transactions and advisory locks serialize writes. Two snapshots are retained to support rollback.
 
-The runtime uses standard PostgreSQL and ordinary HTTP. Vercel is an adapter around the same FastAPI application used locally. The API function excludes importer data and geospatial tooling. The browser has no database connection and the frontend does not recalculate domain metrics.
+The runtime uses standard PostgreSQL and ordinary HTTP. Vercel is an adapter around the same FastAPI application used locally. The API function excludes importer data and geospatial tooling. The browser receives the computed metrics through the HTTP contract.

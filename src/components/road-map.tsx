@@ -144,8 +144,7 @@ export function RoadMap({
         return {
           type: "Feature",
           id: segment.id,
-          geometry: segment.geometry as
-            GeoJSON.LineString | GeoJSON.MultiLineString,
+          geometry: segment.geometry,
           properties: {
             color,
             opacity:
@@ -169,8 +168,7 @@ export function RoadMap({
       : segments.filter((segment) => segment.properties.road.startsWith(road));
     const bounds = new maplibregl.LngLatBounds();
     for (const segment of target) {
-      const geometry = segment.geometry as
-        GeoJSON.LineString | GeoJSON.MultiLineString;
+      const geometry = segment.geometry;
       const coordinates =
         geometry.type === "LineString"
           ? geometry.coordinates

@@ -15,7 +15,7 @@ from pathlib import Path
 from lxml import etree
 from pyproj import Transformer
 from shapefile import Reader
-from shapely import to_geojson
+from shapely import force_2d, to_geojson
 from shapely.geometry import Point, shape
 from shapely.ops import transform
 
@@ -284,7 +284,7 @@ def network_from(
         ):
             raise ValueError("Network contains an invalid or duplicate segment")
         aadt, year = traffic.get(segment_id, (None, None))
-        metric = transform(to_metric.transform, geometry)
+        metric = transform(to_metric.transform, force_2d(geometry))
         simplified = transform(to_wgs.transform, metric.simplify(12, preserve_topology=True))
         min_x, min_y, max_x, max_y = simplified.bounds
         if not (14 <= min_x <= max_x <= 25 and 49 <= min_y <= max_y <= 55.2):
