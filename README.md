@@ -29,7 +29,7 @@ npm run data:seed
 npm run dev
 ```
 
-Open [localhost:3000](http://localhost:3000). The seed contains clearly labeled fictional results. Outside the container, use Node 24, Python 3.13 with uv, and `docker compose up -d --wait db`. Copy `.env.example` to `.env`, run `npm ci` and `uv sync --locked --group dev`, then run `npm run db:migrate` before the commands above.
+Open [localhost:3000](http://localhost:3000). If VS Code has not forwarded port 3000, forward it from the **Ports** panel and use the displayed address. The seed contains clearly labeled fictional results. Outside the container, use Node 24, Python 3.13 with uv, and `docker compose up -d --wait db`. Copy `.env.example` to `.env`, run `npm ci` and `uv sync --locked --group dev`, then run `npm run db:migrate` before the commands above.
 
 Use `npm run build` and `npm run start` to preview the production build locally. Both dev and start launch Next.js and FastAPI. The browser uses the same origin for the page and API.
 

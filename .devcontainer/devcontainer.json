@@ -9,16 +9,9 @@
   "features": {
     "ghcr.io/devcontainers/features/github-cli:1": {},
     "ghcr.io/devcontainers/features/node:2": {
-      "version": "24",
-      "nodeGypDependencies": false,
-      "pnpmVersion": "none"
+      "version": "24"
     }
   },
-
-  // Next.js on 3000, the API on 8787.
-  "forwardPorts": [3000, 8787],
-
-  "containerEnv": { "TZ": "UTC" },
 
   // Use 'postCreateCommand' to run commands after the container is created.
   "postCreateCommand": "bash .devcontainer/setup.sh",
@@ -30,22 +23,17 @@
   "customizations": {
     "vscode": {
       "extensions": [
-        "anthropic.claude-code",
         "openai.chatgpt",
-        "astral-sh.ruff",
+        "charliermarsh.ruff",
         "ms-python.python",
         "ms-python.mypy-type-checker",
         "dbaeumer.vscode-eslint",
         "bradlc.vscode-tailwindcss",
         "mtxr.sqltools",
         "mtxr.sqltools-driver-pg"
-      ],
-      "settings": {
-        "python.defaultInterpreterPath": "${containerWorkspaceFolder}/.venv/bin/python",
-        "[python]": { "editor.defaultFormatter": "astral-sh.ruff" }
-      }
+      ]
     }
   },
-  // Uncomment to connect as root instead. More info: https://aka.ms/dev-containers-non-root.
+  // The lifecycle scripts run as root to install and manage PostgreSQL.
   "remoteUser": "root"
 }
