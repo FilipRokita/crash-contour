@@ -22,15 +22,14 @@ Explore historical crashes and collisions along surveyed national roads in Polan
 
 ## Run locally
 
-Open the repository with **Dev Containers: Reopen in Container**. The container starts PostgreSQL and installs the locked Node and Python dependencies.
+Copy `.env.example` to `.env` before choosing **Dev Containers: Reopen in Container**. On creation, the lifecycle scripts provision PostgreSQL 17 in the container and install the locked Node and Python dependencies. On each start, they bring PostgreSQL up on port 55432 and apply migrations. Rebuilding the container resets its local databases.
 
 ```sh
-npm run db:migrate
 npm run data:seed
 npm run dev
 ```
 
-Open [localhost:3000](http://localhost:3000). The seed contains clearly labeled fictional results. Outside the container, use Node 24, Python 3.13 with uv, and `docker compose up -d --wait db`. Copy `.env.example` to `.env`, then run `npm ci` and `uv sync --locked --group dev` before the commands above.
+Open [localhost:3000](http://localhost:3000). The seed contains clearly labeled fictional results. Outside the container, use Node 24, Python 3.13 with uv, and `docker compose up -d --wait db`. Copy `.env.example` to `.env`, run `npm ci` and `uv sync --locked --group dev`, then run `npm run db:migrate` before the commands above.
 
 Use `npm run build` and `npm run start` to preview the production build locally. Both dev and start launch Next.js and FastAPI. The browser uses the same origin for the page and API.
 

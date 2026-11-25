@@ -44,8 +44,16 @@ jobs:
       - run: npm run data:seed && npm run build
       - run: npx playwright install --with-deps chromium
       - run: npm run test:e2e
-      - name: Build and check the Dev Container
+      - name: Check the Dev Container lifecycle
         run: |
-          docker compose -f compose.yaml -f .devcontainer/compose.yaml config --quiet
-          docker build -t crash-contour-devcontainer .devcontainer
-          docker run --rm crash-contour-devcontainer sh -c 'node --version && uv run --offline --no-project --python 3.13 python --version'
+          cp .env.example .env
+          npx --yes @devcontainers/cli@0.91.0 up --workspace-folder .
+          npx --yes @devcontainers/cli@0.91.0 exec --workspace-folder . bash -c '
+            set -e
+            node --version
+            uv run --locked --group dev python --version
+            npm run data:seed
+            pg_ctlcluster 17 main stop
+            bash .devcontainer/start.sh
+            npm run data:seed
+          '
