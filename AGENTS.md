@@ -58,70 +58,112 @@ Strong success criteria let you loop independently. Weak criteria ("make it work
 
 # Project Rules
 
-## 1. Language and scope
+## 1. Language
 
-Reply in the language of the prompt. Code, comments, interface text, tests,
-documentation and commits are in English. Make changes only in the private
-`FilipRokita/crash-contour` repository. Reference repositories are read-only.
+Reply in the language the prompt is written in. Everything committed to the
+repo, whether code, comments, commit messages, README or docs, is in English.
 
-## 2. Architecture
+## 2. Answers
 
-Python owns import, geospatial matching, statistics, PostgreSQL and FastAPI.
-Next.js renders API results and manages presentation and interaction.
+Lead with the answer, and keep it short. Recommend one path once a choice is
+clear; enumerate alternatives only in the case "Think Before Coding" describes. If
+you are not sure of a version, flag or API, verify it against the installed
+tooling or the official docs before stating it.
 
-- `backend/crash_contour/domain/` contains pure Python rules and imports only
-  the standard library and its own modules.
-- `application/` contains use cases and ports. `infrastructure/` implements the
-  file and PostgreSQL adapters. `entrypoints/` wires those adapters to FastAPI
-  and the offline CLI.
-- The backend dependency direction is `entrypoints → infrastructure →
-  application → domain`. CI enforces it with import-linter.
-- Keep standard PostgreSQL and HTTP boundaries so the storage host and
-  deployment platform can change independently of the domain.
-- Regenerate `openapi.json` and `src/lib/api-schema.ts` with
-  `npm run api:types` when the API contract changes.
+Before a big or expensive step (subagents, long runs, large builds), say what it
+is and ask.
 
-## 3. Data rules
+Break it up. Short paragraphs, lists, tables. One idea per line. Never a wall of
+text to wade through.
 
-- Keep raw inputs and reports in ignored local paths. Use synthetic fixtures
-  for tests. Publish aggregate statistics, geometry and dataset metadata.
-- Check historical alignment and assignment quality before changing the
-  coverage or exposure rules. Preserve the distinction between missing data
-  and zero assigned events.
-- Validate an import before activating it. Keep the previous snapshot for
-  rollback and verify retries and concurrent writes when changing activation.
-- The owner supplies the event-source description. Keep the map attribution
-  and the road and traffic data citations with the views that use them.
+## 3. Copy
 
-## 4. Development and documentation
+Never use an em dash in user-facing text (UI labels, headings, landing copy,
+error messages, emails), README.md, or docs. End the sentence and start a new
+one, or use a comma or colon. Anywhere else is fine.
 
-Read [README.md](README.md) and the relevant [docs](docs/) before changing a
-workflow. Update them in the same change when the implementation makes them
-stale. Keep agent guidance in `AGENTS.md`.
+## 4. Documentation
 
-- The Dev Container follows the shared repository convention. Its lifecycle
-  scripts provision PostgreSQL and install dependencies on creation. On every
-  start, they start PostgreSQL and apply migrations.
-- Use `npm run dev` to start Next.js and FastAPI together. Use
-  `npm run data:seed` for the demo and `npm run data:import` for local inputs.
-- Run `uv run --locked --group dev pytest` for the backend and the relevant npm checks for the frontend.
-  Check desktop and mobile for UI changes. CI also verifies the production
-  build and the API contract.
-- The owner connects Vercel. Production pushes to `main` run the deployment
-  build and migrations. Keep local imports separate from deployment.
+[`README.md`](README.md) (overview, stack, architecture principles) and
+[`docs/`](docs/) are **not** loaded automatically: read the README when you need
+the overview or before touching architecture, and read the relevant docs before
+acting there. Keep both current.
 
-## 5. Secrets
+Whichever one a change makes stale, update it in the same change rather than
+later. When a change touches something the docs describe, update them. Add a new
+doc only when it is genuinely needed (keep docs lean). This file is part of that rule too: when a workflow, command, path
+or rule it names changes, update `AGENTS.md` in the same change.
 
-Commit only placeholder configuration. Keep `.env`, database credentials,
-raw data, and local scratch folders out of Git. Review `git status` and
-`git diff` before staging. Use a read-only database role for the API and a
-separate write connection for import and migrations.
+## 5. Agent neutrality
 
-## 6. Engineering and commits
+Keep the repo usable by any coding agent. When there is an agent-specific
+pattern and an agent-neutral standard for the same thing, use the standard.
+For example, instructions live in `AGENTS.md`, not `CLAUDE.md` or `GEMINI.md`.
+Add agent-specific files or config only when no neutral option exists.
 
-Apply SOLID, DRY, KISS and YAGNI at the actual boundaries. Keep the code
-readable, the interface accessible, and changes focused. Use Conventional
-Commits in English and record verification or remaining limitations at handoff.
+## 6. Secrets
+
+Treat the repository and its entire history as public. Before every commit:
+
+- Never commit `.env`, keys, tokens, connection strings
+  with credentials, or personal settings files. Only `.env.example` files with
+  placeholders belong in git.
+- Check `git status` and `git diff` first. Never run a blind `git add -A`.
+- Do not put secret values in code, docs, tests, logs, commit messages, or chat. To check one, look at its length or a status code, never print it.
+- Keep personal files ignored: `plans/`, `dev-only/`.
+- If a secret ever leaks, rotate it first. Removing it from git does not undo
+  the exposure.
+
+## 7. Dev only
+
+`dev-only/` is a gitignored scratch space for prototypes, mocks and experiments.
+Nothing in it is part of the product.
+
+## 8. Planning
+
+Plans live in `plans/`, gitignored and local to one machine. One plan is
+one folder, always: `plan.md`, plus optional attachments (a mock, research or
+anything else the plan produces). Name the folder for the work it does, `invite-expiry`
+rather than `implementation-plan`, so the next plan gets its own entry instead of
+overwriting this one.
+
+Planning is not building: do not write finished code while planning unless asked.
+Questions about a plan are conversation, not orders: start executing a plan only
+on an explicit "start". A prototype is a guide, not a law: fix
+flaws as you build and note them in the commit, and ask before changing the product's direction.
+
+While discussing a plan, keep its files in `plans/` up to date as you go, so they
+always match what was agreed.
+
+A plan is exact and backed by analysis and research. Do not guess: what you do not
+know, you check in the code, the installed tooling or the official docs. Ask the
+user only when the answer would change the product's or a feature's direction, or
+cannot be found in the code or on the internet. A plan follows the engineering
+standards in rule 10.
+
+Whatever a plan produces stays in its entry. `dev-only/` is scratch space for
+prototypes tied to no plan.
+
+Every plan ends with a review and testing stage: check that it was fully
+implemented, that every rule and acceptance criterion has code and tests, and
+that the app still works as a whole. Fix what is broken or write it down as a
+named limitation. The review is independent: run it with a subagent that did not
+write the code.
+
+## 9. Commits
+
+The author of every commit is the user who runs the agent. Never add the agent
+as author or co-author: no `Co-Authored-By` trailer and no "Generated with"
+line, in commits or in pull request descriptions.
+
+## 10. Engineering standards
+
+All work, not only plans, follows industry standards and best practices: DRY,
+SOLID, KISS, YAGNI, clean code, separation of concerns, least privilege and other
+security practices, testability, accessibility and performance, etc. The list is
+examples, not a limit. Check the code, the installed tooling or the official docs
+rather than guessing, and ask the user only when the answer would change the
+product's direction or cannot be found.
 
 <!-- BEGIN:nextjs-agent-rules -->
 
