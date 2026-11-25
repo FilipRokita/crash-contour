@@ -22,7 +22,7 @@ Explore historical crashes and collisions along surveyed national roads in Polan
 
 ## Run locally
 
-Copy `.env.example` to `.env` before choosing **Dev Containers: Reopen in Container**. The base image provides Python 3.13 on Debian Trixie and a Dev Containers feature adds Node.js 24. On creation, the lifecycle scripts provision PostgreSQL 17 and install the locked dependencies. On each start, they bring PostgreSQL up on port 55432 and apply migrations. Rebuilding the container resets its local databases.
+Copy `.env.example` to `.env` before choosing **Dev Containers: Reopen in Container**. The base image provides Python 3.13 on Debian Trixie and a Dev Containers feature adds Node.js 24. On creation, the lifecycle scripts provision PostgreSQL 17 and install the locked dependencies. On each start, they finish any incomplete setup, bring PostgreSQL up on port 55432 and apply migrations. Rebuilding the container resets its local databases.
 
 ```sh
 npm run data:seed
