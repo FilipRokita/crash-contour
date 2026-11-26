@@ -1,10 +1,6 @@
 <h1 align="center">Crash Contour</h1>
 
 <p align="center">
-  Explore crashes and collisions along surveyed national roads in Poland.
-</p>
-
-<p align="center">
   <img src="https://img.shields.io/badge/Next.js-171623?logo=nextdotjs&amp;logoColor=white" alt="Next.js">
   <img src="https://img.shields.io/badge/Python_3.13-171623?logo=python&amp;logoColor=b4a2ff" alt="Python 3.13">
   <img src="https://img.shields.io/badge/FastAPI-171623?logo=fastapi&amp;logoColor=b4a2ff" alt="FastAPI">
@@ -20,53 +16,22 @@
   <img src="docs/images/showcase.png" alt="Crash Contour showing surveyed roads across Poland on desktop and a selected A4 segment on mobile" width="960">
 </p>
 
+**Crash Contour** is an interactive map for exploring recorded crashes and collisions on surveyed national roads in Poland. Choose a year, search by road number, and select a segment to see event counts and average daily traffic. Copy the link to share the same view.
+
 ## 📖 Table of contents
 
-1. [🧭 What you can explore](#-what-you-can-explore)
-2. [📊 Data and limits](#-data-and-limits)
-3. [🧱 How it works](#-how-it-works)
-4. [💻 Run locally](#-run-locally)
-5. [🚀 Run on a host](#-run-on-a-host)
-6. [🌐 Live demo infrastructure](#-live-demo-infrastructure)
-7. [🧪 Development](#-development)
-8. [📚 Documentation](#-documentation)
-
-## 🧭 What you can explore
-
-- **Browse by year and event type.** Switch between crashes and collisions and see where they were assigned across the surveyed network.
-- **Look up a road.** Search by number, pick a segment, and see its event counts, length and reference traffic.
-- **Share a view.** The URL keeps the selected year, event type, road filter and segment.
-
-The map requires WebGL 2. The road list remains available when the map cannot run.
-
-## 📊 Data and limits
-
-Crash Contour assigns historical events to the **GPR 2020/21 reference network**. The available years depend on the active import. Grey roads and dashes indicate unavailable counts. A zero is shown only when coverage for that segment and year has been verified.
-
-See [Data import and interpretation](docs/data.md) for input formats, matching rules, coverage and the verified totals by year.
-
-<details>
-<summary>Import real data</summary>
-
-Start with a dry run. Set `--years` to match the years you want to import from your input files.
-
-```sh
-npm run data:import -- \
-  --events data/events.tar.xz --roads data/roads.shp \
-  --traffic data/traffic.csv --errata data/errata.csv \
-  --years 2020,2021 \
-  --report data/coverage.json --dry-run
-```
-
-Review the report, then rerun without `--dry-run` to activate the validated aggregates. Use `npm run data:rollback` to restore the previous version or `npm run data:prune` to delete archived versions.
-
-</details>
+1. [🧱 How it works](#-how-it-works)
+2. [💻 Run locally](#-run-locally)
+3. [🚀 Run on a host](#-run-on-a-host)
+4. [🌐 Live demo infrastructure](#-live-demo-infrastructure)
+5. [🧪 Development](#-development)
+6. [📚 Documentation](#-documentation)
 
 ## 🧱 How it works
 
 ```mermaid
 flowchart LR
-    Inputs["Events and GPR survey"] --> Import["Python importer"]
+    Inputs["Input files"] --> Import["Python importer"]
     Import --> DB[("PostgreSQL")]
     DB --> API["FastAPI"]
     API --> Web["Next.js and MapLibre"]
@@ -120,9 +85,11 @@ npm run dev
 </details>
 
 <details>
-<summary>Dev Container troubleshooting</summary>
+<summary>Troubleshooting</summary>
 
 After a failed installation, rerun `bash .devcontainer/setup.sh` inside the container. PostgreSQL listens on port 55432. Rebuilding the container resets its local databases.
+
+The map requires WebGL 2. The road list remains available when the map cannot run.
 
 </details>
 
@@ -139,7 +106,7 @@ After a failed installation, rerun `bash .devcontainer/setup.sh` inside the cont
    | `CONTACT_EMAIL`         | Optional public contact email                                              |
    | `NEXT_PUBLIC_MAP_STYLE` | Optional MapLibre style URL, defaults to OpenFreeMap                       |
 
-4. **Deploy and load data.** The production build runs pending migrations. After the schema is ready, run the import locally with `DATABASE_WRITE_URL` set to the direct Neon connection. Start with the dry run under [Data and limits](#-data-and-limits).
+4. **Deploy and load data.** The production build runs pending migrations. After the schema is ready, follow the [import guide](docs/data.md#import-a-dataset) with `DATABASE_WRITE_URL` set locally to the direct Neon connection.
 5. **Check the deployment.** Open `/api/health`, `/api/dataset`, and the map. If you want a custom domain, add it in Vercel and add the DNS records Vercel shows in Cloudflare.
 
 See the [deployment guide](docs/deployment.md) for database permissions and preview environments.
@@ -186,5 +153,5 @@ Run `npm run build` and `npm run start` after preparing the local database. Both
 | Guide                                          | What it covers                                              |
 | :--------------------------------------------- | :---------------------------------------------------------- |
 | [Architecture](docs/architecture.md)           | Backend layers, API contract, dataset versions and rollback |
-| [Data import and interpretation](docs/data.md) | Input files, event matching, coverage and verified results  |
+| [Data import and interpretation](docs/data.md) | Input files, import steps, and matching rules               |
 | [Deployment](docs/deployment.md)               | Vercel, environment variables and database permissions      |

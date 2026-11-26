@@ -25,6 +25,20 @@ The coverage report counts all input records, matching outcomes, duplicates and 
 
 Keep raw inputs, reports and local conversion files in an ignored directory such as `data/`. Use synthetic fixtures for tests. Publish only aggregate statistics, segment geometry and dataset metadata. The project owner supplies the event-source description. Keep map attribution and road and traffic citations with the views that use them.
 
+## Import a dataset
+
+Start with a dry run. Set `--years` to match the years you want to import from your input files.
+
+```sh
+npm run data:import -- \
+  --events data/events.tar.xz --roads data/roads.shp \
+  --traffic data/traffic.csv --errata data/errata.csv \
+  --years 2020,2021 \
+  --report data/coverage.json --dry-run
+```
+
+Review the report, then rerun without `--dry-run` to activate the validated aggregates. Use `npm run data:rollback` to restore the previous version or `npm run data:prune` to delete archived versions.
+
 ## Full import verification
 
 The 2018–2024 local run processed 2,987,446 input rows and assigned 173,248 events to 1,706 of 2,290 reference segments. This is 5.8% of distinct input events, which includes events across roads outside the surveyed network and records with insufficient locations. Within the narrower group of 276,150 assigned or ambiguous reference candidates, 62.7% were assigned.
