@@ -19,9 +19,11 @@ The errata overrides matching station identifiers. A normalized traffic file can
 
 ### Event records
 
+Use an XML export of crash and collision records from the Polish police register, System Ewidencji Wypadków i Kolizji.
+
 Pass a local XML file, a tar archive of XML files, or a normalized CSV with `id,year,region,kind,road,chainage_km`. CSV optionally accepts `longitude,latitude`. Kinds are `crash` and `collision`, and region is the two-digit administrative code. The XML adapter classifies injury and fatality outcomes using the event participant outcome fields. The pipeline keeps only fields needed for assignment.
 
-Keep raw inputs, reports and local conversion files in an ignored directory such as `data/`. Use synthetic fixtures for tests. Publish only aggregate statistics, segment geometry and dataset metadata. The project owner supplies the event-source description. Keep map attribution and road and traffic citations with the views that use them.
+Keep raw inputs, reports and local conversion files in an ignored directory such as `data/`. Use synthetic fixtures for tests. Publish only aggregate statistics, segment geometry and dataset metadata. Keep map attribution and road and traffic citations with the views that use them.
 
 ## Import a dataset
 
