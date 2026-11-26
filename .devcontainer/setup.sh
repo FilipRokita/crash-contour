@@ -2,10 +2,11 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-# Debian trixie ships PostgreSQL 17.
-if [[ $(dpkg-query -W -f='${Status}' postgresql-17 2>/dev/null || true) != "install ok installed" ]]; then
+# GDAL provides ogr2ogr for converting the traffic spreadsheets.
+if [[ $(dpkg-query -W -f='${db:Status-Status}' postgresql-17 2>/dev/null) != installed ||
+      $(dpkg-query -W -f='${db:Status-Status}' gdal-bin 2>/dev/null) != installed ]]; then
   apt-get update
-  DEBIAN_FRONTEND=noninteractive apt-get install -y postgresql-17
+  DEBIAN_FRONTEND=noninteractive apt-get install -y postgresql-17 gdal-bin
 fi
 
 bash .devcontainer/db-setup.sh

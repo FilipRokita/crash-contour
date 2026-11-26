@@ -8,7 +8,7 @@ Prepare the road network, traffic measurements and event records, then run a dry
 
 The import was verified using the GPR 2020/21 SHP, SDRR results and errata from [GDDKiA](https://www.gov.pl/web/gddkia/generalny-pomiar-ruchu-20202021). Extract the shape files together. The importer expects the GPR shape CRS EPSG:2180 and publishes simplified WGS84 geometry. It also accepts GeoJSON with `segment_id,road,name,length_km,start_km,end_km,region` properties and WGS84 line geometry.
 
-Use GDAL to convert the official spreadsheets to CSV:
+Use GDAL to convert the official spreadsheets to CSV. The Dev Container installs `gdal-bin`, which provides `ogr2ogr`. For an existing Dev Container, rerun `bash .devcontainer/setup.sh` to install it.
 
 ```sh
 ogr2ogr -f CSV data/traffic.csv data/traffic.xls
