@@ -119,11 +119,11 @@ Open [localhost:3000](http://localhost:3000). If needed, forward port 3000 from 
 
 ## 🚀 Run on a host
 
-These steps use Vercel to host the app and Neon for PostgreSQL.
+You need a PostgreSQL database and a host that can run Next.js and FastAPI under the same public URL.
 
-1. **Create a Neon project.** Set up a read-only role for the API and a separate writable role for migrations and data imports. See the [database permissions](docs/deployment.md).
-2. **Create a Vercel project.** Import the GitHub repository, keep the Next.js preset and use `main` as the production branch. Make sure [system environment variables are exposed](https://vercel.com/docs/environment-variables/system-environment-variables#automatically-expose-system-environment-variables) so the build can identify production deployments from `main`.
-3. **Add the Production environment variables in Vercel.**
+1. **Set up PostgreSQL.** Create a database with a read-only role for the API and a separate writable role for migrations and imports. Keep both connection strings.
+2. **Create a project on your host.** Connect this repository and configure the host to serve Next.js and route `/api` requests to FastAPI.
+3. **Set the production environment variables on your host.**
 
    | Variable                | Usage                                                                      |
    | :---------------------- | :------------------------------------------------------------------------- |
@@ -132,10 +132,10 @@ These steps use Vercel to host the app and Neon for PostgreSQL.
    | `CONTACT_EMAIL`         | Optional public contact email                                              |
    | `NEXT_PUBLIC_MAP_STYLE` | Optional MapLibre style URL, defaults to OpenFreeMap                       |
 
-4. **Deploy.** Vercel builds Next.js, serves FastAPI and applies pending Alembic migrations on production deployments from `main`. Later pushes to `main` deploy automatically.
-5. **Import official data (required).** After migrations finish, set `DATABASE_WRITE_URL` locally to the direct production database connection and follow the [data import guide](docs/data.md#import-a-dataset) from your local checkout. The map needs an active dataset to display road segments and crash statistics.
+4. **Deploy.** Configure the deployment to apply pending Alembic migrations before release.
+5. **Import your first dataset (required).** After migrations finish, set `DATABASE_WRITE_URL` locally to the direct production connection. Use the [data guide](docs/data.md) to prepare official data and import it from your local checkout. The map needs an active dataset to display road segments and crash statistics.
 
-See the [deployment guide](docs/deployment.md) for permissions and post-deploy checks.
+For the included Vercel setup, see the [deployment guide](docs/deployment.md). It covers automatic deployments and migrations from `main`, database permissions and post-deploy checks.
 
 ## 🌐 Live demo infrastructure
 
