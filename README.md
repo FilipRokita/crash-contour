@@ -115,9 +115,11 @@ Open [localhost:3000](http://localhost:3000). If needed, forward port 3000 from 
 
 ## 🚀 Run on a host
 
-1. **Prepare PostgreSQL.** Create a database, a read-only login for the API, and a separate direct connection for migrations and imports.
-2. **Connect the repository to your hosting platform.** Set `main` as the production branch. The host needs to build Next.js, serve FastAPI and run migrations before release.
-3. **Set the environment variables on your hosting platform.**
+These steps use Vercel to host the app and Neon for PostgreSQL.
+
+1. **Create a Neon project.** Set up a read-only role for the API and a separate writable role for migrations and data imports. See the [database permissions](docs/deployment.md).
+2. **Create a Vercel project.** Import the GitHub repository, keep the Next.js preset and use `main` as the production branch. Make sure [system environment variables are exposed](https://vercel.com/docs/environment-variables/system-environment-variables#automatically-expose-system-environment-variables) so the build can identify production deployments from `main`.
+3. **Add the Production environment variables in Vercel.**
 
    | Variable                | Usage                                                                      |
    | :---------------------- | :------------------------------------------------------------------------- |
@@ -126,9 +128,10 @@ Open [localhost:3000](http://localhost:3000). If needed, forward port 3000 from 
    | `CONTACT_EMAIL`         | Optional public contact email                                              |
    | `NEXT_PUBLIC_MAP_STYLE` | Optional MapLibre style URL, defaults to OpenFreeMap                       |
 
-4. **Deploy from `main`.** The hosting platform handles the build and release. After migrations finish, follow the [import guide](docs/data.md#import-a-dataset) to load a dataset.
+4. **Deploy.** Vercel builds Next.js, serves FastAPI and applies pending Alembic migrations on production deployments from `main`. Later pushes to `main` deploy automatically.
+5. **Import your first dataset.** Once the deployment is ready, follow the [import guide](docs/data.md#import-a-dataset) from your local checkout using the direct database connection.
 
-The repository includes a Vercel configuration that builds the app, serves the API and runs production migrations. See the [deployment guide](docs/deployment.md) for setup.
+See the [deployment guide](docs/deployment.md) for permissions and post-deploy checks.
 
 ## 🌐 Live demo infrastructure
 
