@@ -13,17 +13,11 @@
 </p>
 
 <p align="center">
-  <a href="#-run-locally">Run locally</a> ·
-  <a href="#-data-and-limits">Data</a> ·
-  <a href="#-documentation">Documentation</a>
+  <img src="https://img.shields.io/badge/Live_demo-Coming_soon-171623?style=for-the-badge" alt="Live demo coming soon">
 </p>
 
 <p align="center">
   <img src="docs/images/showcase.png" alt="Crash Contour showing surveyed roads across Poland on desktop and a selected A4 segment on mobile" width="960">
-  <br>
-  <strong>2018–2024</strong>&emsp;<strong>2,290 mapped segments</strong>&emsp;<strong>173,248 assigned events</strong>
-  <br>
-  <sub>Figures from the verified local import. Full-size views: <a href="docs/images/desktop.png">desktop</a> · <a href="docs/images/mobile.png">mobile</a>.</sub>
 </p>
 
 ## 📖 Table of contents
@@ -47,20 +41,20 @@ The map requires WebGL 2. The road list remains available when the map cannot ru
 
 ## 📊 Data and limits
 
-Crash Contour assigns historical events to the **GPR 2020/21 reference network**. The 2018–2024 import matched events on 1,706 of the 2,290 mapped segments. Grey roads and dashes indicate unavailable counts. A zero is shown only when coverage for that segment and year has been verified.
+Crash Contour assigns historical events to the **GPR 2020/21 reference network**. The available years depend on the active import. Grey roads and dashes indicate unavailable counts. A zero is shown only when coverage for that segment and year has been verified.
 
 See [Data import and interpretation](docs/data.md) for input formats, matching rules, coverage and the verified totals by year.
 
 <details>
 <summary>Import real data</summary>
 
-Start with a dry run against prepared input files:
+Start with a dry run. Set `--years` to match the years you want to import from your input files.
 
 ```sh
 npm run data:import -- \
   --events data/events.tar.xz --roads data/roads.shp \
   --traffic data/traffic.csv --errata data/errata.csv \
-  --years 2018,2019,2020,2021,2022,2023,2024 \
+  --years 2020,2021 \
   --report data/coverage.json --dry-run
 ```
 
@@ -126,9 +120,9 @@ npm run dev
 </details>
 
 <details>
-<summary>Dev Container setup and troubleshooting</summary>
+<summary>Dev Container troubleshooting</summary>
 
-`setup.sh` provisions PostgreSQL 17 and installs the locked dependencies when the container is created. At startup, `start.sh` starts PostgreSQL on port 55432 and applies migrations. After a failed installation, rerun `bash .devcontainer/setup.sh` inside the container. Rebuilding the container resets its local databases.
+After a failed installation, rerun `bash .devcontainer/setup.sh` inside the container. PostgreSQL listens on port 55432. Rebuilding the container resets its local databases.
 
 </details>
 
@@ -151,8 +145,6 @@ npm run dev
 See the [deployment guide](docs/deployment.md) for database permissions and preview environments.
 
 ## 🌐 Live demo infrastructure
-
-The live demo is planned.
 
 | Component         | Provider                                               | Role                                                                    |
 | :---------------- | :----------------------------------------------------- | :---------------------------------------------------------------------- |
