@@ -5,15 +5,14 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/Next.js_16-171623?logo=nextdotjs&amp;logoColor=white" alt="Next.js 16">
-  <img src="https://img.shields.io/badge/React_19-171623?logo=react&amp;logoColor=b4a2ff" alt="React 19">
-  <img src="https://img.shields.io/badge/TypeScript-171623?logo=typescript&amp;logoColor=b4a2ff" alt="TypeScript">
-  <img src="https://img.shields.io/badge/Tailwind_CSS-171623?logo=tailwindcss&amp;logoColor=b4a2ff" alt="Tailwind CSS">
-  <br>
   <img src="https://img.shields.io/badge/Python_3.13-171623?logo=python&amp;logoColor=b4a2ff" alt="Python 3.13">
   <img src="https://img.shields.io/badge/FastAPI-171623?logo=fastapi&amp;logoColor=b4a2ff" alt="FastAPI">
   <img src="https://img.shields.io/badge/PostgreSQL_17-171623?logo=postgresql&amp;logoColor=b4a2ff" alt="PostgreSQL 17">
   <img src="https://img.shields.io/badge/SQLAlchemy-171623?logo=sqlalchemy&amp;logoColor=b4a2ff" alt="SQLAlchemy">
+  <img src="https://img.shields.io/badge/Next.js_16-171623?logo=nextdotjs&amp;logoColor=white" alt="Next.js 16">
+  <img src="https://img.shields.io/badge/React_19-171623?logo=react&amp;logoColor=b4a2ff" alt="React 19">
+  <img src="https://img.shields.io/badge/TypeScript-171623?logo=typescript&amp;logoColor=b4a2ff" alt="TypeScript">
+  <img src="https://img.shields.io/badge/Tailwind_CSS-171623?logo=tailwindcss&amp;logoColor=b4a2ff" alt="Tailwind CSS">
 </p>
 
 ---
@@ -46,6 +45,8 @@ Search for a road such as **A4** and open a segment to see its length, event cou
 6. [📚 Documentation](#-documentation)
 
 ## 🧱 Stack
+
+Crash Contour combines a Python backend, a Next.js frontend and PostgreSQL storage.
 
 | Layer          | Stack                                                                           |
 | :------------- | :------------------------------------------------------------------------------ |
@@ -85,7 +86,8 @@ flowchart LR
     Tiles["OpenFreeMap"] -->|Basemap| Web
 ```
 
-- **Pure matching rules.** The Python domain uses the standard library. CI checks the boundaries between layers with import-linter.
+- **Hexagonal architecture.** The Python domain holds the matching and statistics rules. Application ports let file and PostgreSQL adapters supply data. CI checks the layer boundaries with import-linter.
+- **SOLID, DRY, KISS and YAGNI.** Each layer has a clear responsibility. Matching and aggregation live in the backend, and the app uses standard HTTP and PostgreSQL without extra services for those jobs.
 - **Versioned imports.** Road geometry and annual statistics share a dataset version. The previous version stays available for rollback.
 - **One API contract.** FastAPI generates OpenAPI, the frontend derives its TypeScript types from it, and CI checks both files.
 
@@ -113,10 +115,9 @@ Open [localhost:3000](http://localhost:3000). If needed, forward port 3000 from 
 
 ## 🚀 Run on a host
 
-Use a host that can run long-lived Node.js and Python processes. Install Node.js 24, Python 3.13 and uv.
-
 1. **Prepare PostgreSQL.** Create a database, a read-only login for the API, and a separate direct connection for migrations and imports.
-2. **Set the environment variables.**
+2. **Connect the repository to your hosting platform.** Set `main` as the production branch. The host needs to build Next.js, serve FastAPI and run migrations before release.
+3. **Set the environment variables on your hosting platform.**
 
    | Variable                | Usage                                                                      |
    | :---------------------- | :------------------------------------------------------------------------- |
@@ -125,19 +126,9 @@ Use a host that can run long-lived Node.js and Python processes. Install Node.js
    | `CONTACT_EMAIL`         | Optional public contact email                                              |
    | `NEXT_PUBLIC_MAP_STYLE` | Optional MapLibre style URL, defaults to OpenFreeMap                       |
 
-3. **Install, migrate, build and start.**
+4. **Deploy from `main`.** The hosting platform handles the build and release. After migrations finish, follow the [import guide](docs/data.md#import-a-dataset) to load a dataset.
 
-   ```sh
-   npm ci
-   uv sync --locked --group dev
-   npm run db:migrate
-   npm run build
-   npm run start
-   ```
-
-4. **Expose the web app.** Route public traffic to Next.js on port `3000`. The API listens on the same host at `127.0.0.1:8787` and is served through `/api`. Follow the [import guide](docs/data.md#import-a-dataset) to load a dataset, then check `/api/health`, `/api/dataset` and the map.
-
-See the [deployment guide](docs/deployment.md) for database permissions.
+The repository includes a Vercel configuration that builds the app, serves the API and runs production migrations. See the [deployment guide](docs/deployment.md) for setup.
 
 ## 🌐 Live demo infrastructure
 
@@ -151,6 +142,8 @@ The public demo is planned as a hosted, read-only instance of Crash Contour.
 | Repository and CI | [GitHub](https://github.com/FilipRokita/crash-contour) | Source code, GitHub Actions, and the `main` branch Vercel deploys       |
 
 ## 📚 Documentation
+
+These guides cover the architecture, data import, local development and deployment.
 
 | Guide                                                 | What it covers                                              |
 | :---------------------------------------------------- | :---------------------------------------------------------- |
