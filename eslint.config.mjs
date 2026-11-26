@@ -10,6 +10,8 @@ export default defineConfig([
     ".venv/**",
     "data/**",
     ".local/**",
+    "dev-only/**",
+    "plans/**",
     "src/lib/api-schema.ts",
     "next-env.d.ts",
   ]),
