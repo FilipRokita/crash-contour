@@ -104,14 +104,18 @@ Use Docker and VS Code with the Dev Containers extension.
    ```
 
 2. **Open the project in the container.** Run **Dev Containers: Reopen in Container** in VS Code. The first setup installs Node 24 and the locked dependencies. Each start brings PostgreSQL up and applies migrations.
-3. **Try the app.** Seed a fresh local database with the fictional demo, then start Next.js and FastAPI.
+3. **Load a dataset.** Choose one option for a fresh database. If your local database already has a dataset, skip this step.
+
+   - **Fictional demo.** Run `npm run data:seed` for a quick look at the app.
+   - **Your own test data or official data.** Prepare the inputs and run `npm run data:import` as shown in the [data import guide](docs/data.md#import-a-dataset).
+
+4. **Start Next.js and FastAPI.**
 
    ```sh
-   npm run data:seed
    npm run dev
    ```
 
-Open [localhost:3000](http://localhost:3000). If needed, forward port 3000 from the **Ports** panel in VS Code. Skip the demo seed if you already have a dataset you want to use.
+Open [localhost:3000](http://localhost:3000). If needed, forward port 3000 from the **Ports** panel in VS Code.
 
 ## 🚀 Run on a host
 
@@ -129,7 +133,7 @@ These steps use Vercel to host the app and Neon for PostgreSQL.
    | `NEXT_PUBLIC_MAP_STYLE` | Optional MapLibre style URL, defaults to OpenFreeMap                       |
 
 4. **Deploy.** Vercel builds Next.js, serves FastAPI and applies pending Alembic migrations on production deployments from `main`. Later pushes to `main` deploy automatically.
-5. **Import your first dataset.** Once the deployment is ready, follow the [import guide](docs/data.md#import-a-dataset) from your local checkout using the direct database connection.
+5. **Import official data (required).** After migrations finish, set `DATABASE_WRITE_URL` locally to the direct production database connection and follow the [data import guide](docs/data.md#import-a-dataset) from your local checkout. The map needs an active dataset to display road segments and crash statistics.
 
 See the [deployment guide](docs/deployment.md) for permissions and post-deploy checks.
 
