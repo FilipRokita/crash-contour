@@ -16,18 +16,39 @@
   <img src="docs/images/showcase.png" alt="Crash Contour showing surveyed roads across Poland on desktop and a selected A4 segment on mobile" width="960">
 </p>
 
-**Crash Contour** is an interactive map for exploring recorded crashes and collisions on surveyed national roads in Poland. Choose a year, search by road number, and select a segment to see event counts and average daily traffic. Copy the link to share the same view.
+**Crash Contour** is a road safety explorer for Poland. It brings recorded crashes, collisions and traffic measurements together in an interactive map of surveyed national roads.
 
 ## 📖 Table of contents
 
-1. [🧱 How it works](#-how-it-works)
-2. [💻 Run locally](#-run-locally)
-3. [🚀 Run on a host](#-run-on-a-host)
-4. [🌐 Live demo infrastructure](#-live-demo-infrastructure)
-5. [🧪 Development](#-development)
-6. [📚 Documentation](#-documentation)
+1. [✨ What it does](#-what-it-does)
+2. [🧱 Stack](#-stack)
+3. [🔧 How it's built](#-how-its-built)
+4. [💻 Run locally](#-run-locally)
+5. [🚀 Run on a host](#-run-on-a-host)
+6. [🌐 Live demo infrastructure](#-live-demo-infrastructure)
+7. [🧪 Development](#-development)
+8. [📚 Documentation](#-documentation)
 
-## 🧱 How it works
+## ✨ What it does
+
+- **Explore any available year.** Switch between crashes and collisions to see the assigned counts by road segment.
+- **Look up a road.** Search by road number, then open a segment to inspect its length, event counts and average daily traffic.
+- **Share a view.** The URL preserves the selected year, event type, road filter and segment.
+
+## 🧱 Stack
+
+| Layer          | Stack                                                                           |
+| :------------- | :------------------------------------------------------------------------------ |
+| Web            | Next.js App Router, React, TypeScript, Tailwind CSS                             |
+| Map            | MapLibre GL JS, OpenFreeMap                                                     |
+| API and import | Python 3.13, FastAPI, Pydantic, Shapely, pyproj, PyShp                          |
+| Storage        | PostgreSQL 17, SQLAlchemy, psycopg, Alembic                                     |
+| Checks         | Ruff, mypy, import-linter, pytest, ESLint, Prettier, Playwright, GitHub Actions |
+| Tooling        | Node.js 24, npm, uv, Dev Containers                                             |
+
+## 🔧 How it's built
+
+Python matches events to road segments and computes statistics. FastAPI serves the results, and Next.js displays them on the map.
 
 ```mermaid
 flowchart LR
@@ -37,15 +58,11 @@ flowchart LR
     API --> Web["Next.js and MapLibre"]
 ```
 
-Python matches events and computes statistics. FastAPI serves the active dataset, and Next.js combines the road geometry and annual statistics on the map. OpenAPI keeps the Python and TypeScript contracts in sync.
+- **Pure matching rules.** The Python domain uses the standard library. CI checks the boundaries between layers with import-linter.
+- **Versioned imports.** Road geometry and annual statistics share a dataset version. The previous version stays available for rollback.
+- **One API contract.** FastAPI generates OpenAPI, the frontend derives its TypeScript types from it, and CI checks both files.
 
-| Layer          | Stack                                                                           |
-| :------------- | :------------------------------------------------------------------------------ |
-| Web            | Next.js App Router, React, TypeScript, Tailwind CSS                             |
-| Map            | MapLibre GL JS, OpenFreeMap                                                     |
-| API and import | Python 3.13, FastAPI, Pydantic, Shapely, pyproj, PyShp                          |
-| Storage        | PostgreSQL 17, SQLAlchemy, psycopg, Alembic                                     |
-| Checks         | Ruff, mypy, import-linter, pytest, ESLint, Prettier, Playwright, GitHub Actions |
+See the [architecture guide](docs/architecture.md) and the [matching and import guide](docs/data.md) for implementation details.
 
 ## 💻 Run locally
 
@@ -150,8 +167,10 @@ Run `npm run build` and `npm run start` after preparing the local database. Both
 
 ## 📚 Documentation
 
-| Guide                                          | What it covers                                              |
-| :--------------------------------------------- | :---------------------------------------------------------- |
-| [Architecture](docs/architecture.md)           | Backend layers, API contract, dataset versions and rollback |
-| [Data import and interpretation](docs/data.md) | Input files, import steps, and matching rules               |
-| [Deployment](docs/deployment.md)               | Vercel, environment variables and database permissions      |
+| Guide                                                 | What it covers                                              |
+| :---------------------------------------------------- | :---------------------------------------------------------- |
+| [Architecture](docs/architecture.md)                  | Backend layers, API contract, dataset versions and rollback |
+| [Data import and interpretation](docs/data.md)        | Input files, import steps, and matching rules               |
+| [Deployment](docs/deployment.md)                      | Vercel, environment variables and database permissions      |
+| [Third-party notices](public/third-party-notices.txt) | Notices for bundled libraries                               |
+| [AGENTS.md](AGENTS.md)                                | Instructions for coding agents                              |
