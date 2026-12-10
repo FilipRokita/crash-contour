@@ -54,6 +54,43 @@ test("select and share a segment, display data coverage, and use methodology", a
   ).toBeVisible();
 });
 
+test("select a segment by clicking it on the map", async ({ page }) => {
+  await page.goto("/");
+  await page
+    .getByRole("textbox", { name: "Search by road number" })
+    .fill("S19");
+  // Wait for the map to finish fitting the road before looking for it.
+  await page.waitForTimeout(1000);
+  const canvas = page.locator(".maplibregl-canvas");
+  const box = (await canvas.boundingBox())!;
+  const y = box.y + box.height / 2;
+  let hit = 0;
+  for (let x = box.x + 4; x < box.x + box.width && !hit; x += 6) {
+    await page.mouse.move(x, y);
+    if (
+      (await canvas.evaluate((element) => element.style.cursor)) === "pointer"
+    )
+      hit = x;
+  }
+  expect(hit).toBeGreaterThan(0);
+  await page.mouse.click(hit, y);
+  await expect(
+    page.getByRole("region", { name: "Selected segment" }),
+  ).toBeVisible();
+  await expect(page).toHaveURL(/segment=s19-/);
+});
+
+test("road search ignores spaces and the DK prefix", async ({ page }) => {
+  await page.goto("/");
+  const search = page.getByRole("textbox", { name: "Search by road number" });
+  for (const query of ["S 7", "dk s7"]) {
+    await search.fill(query);
+    await expect(
+      page.getByRole("button", { name: /Warsaw to Radom/ }).first(),
+    ).toBeVisible();
+  }
+});
+
 test("road list works when WebGL is unavailable", async ({ page }) => {
   await page.addInitScript(() => {
     const getContext = HTMLCanvasElement.prototype.getContext;

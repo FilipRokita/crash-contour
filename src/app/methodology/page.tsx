@@ -43,9 +43,9 @@ export default function Methodology() {
             Crashes are recorded events with an injury or fatality. Collisions
             are recorded events without a recorded injury or fatality. Colors
             show counts assigned to each segment. Each event type uses fixed
-            bands across years. Grey and dashes indicate that a reliable count
-            is unavailable. Zero is shown only for a segment and year with
-            verified coverage.
+            bands across years. Grey and n/a indicate that a reliable count is
+            unavailable. Zero is shown only for a segment and year with verified
+            coverage.
           </p>
         </section>
         <section>

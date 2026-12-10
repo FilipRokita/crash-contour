@@ -125,7 +125,8 @@ export function RoadMap({
         paint: { "line-opacity": 0, "line-width": 16 },
       });
       instance.on("click", "road-hit", (event) => {
-        const id = event.features?.[0]?.id;
+        // GeoJSON feature ids must be numeric, so the segment id travels as a property.
+        const id = event.features?.[0]?.properties?.id;
         if (typeof id === "string") onSelectRef.current(id);
       });
       instance.on("mouseenter", "road-hit", () => {
@@ -154,9 +155,9 @@ export function RoadMap({
           "#51586c";
         return {
           type: "Feature",
-          id: segment.id,
           geometry: segment.geometry,
           properties: {
+            id: segment.id,
             color,
             opacity:
               !road ||

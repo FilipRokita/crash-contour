@@ -68,8 +68,7 @@ function coverageLabel(years: number[]) {
 }
 
 function count(stats: AnnualResult | undefined, kind: EventKind) {
-  const value = kind === "crash" ? stats?.crashes : stats?.collisions;
-  return value || (stats?.verified ? 0 : null);
+  return (kind === "crash" ? stats?.crashes : stats?.collisions) ?? null;
 }
 
 export function Explorer() {
@@ -174,9 +173,9 @@ export function Explorer() {
   }, [annual, id, year]);
 
   const normalizedRoad = road
-    .trim()
     .toUpperCase()
-    .replace(/^DK\s*/, "");
+    .replace(/\s+/g, "")
+    .replace(/^DK/, "");
   const select = useCallback(
     (segment: string) => update({ selection: segment }),
     [update],
@@ -314,7 +313,7 @@ export function Explorer() {
                     <span className="road-badge">{item.properties.road}</span>
                     <span className="segment-name">{item.properties.name}</span>
                     <span className="segment-value">
-                      {value === null ? "—" : format.format(value)}
+                      {value === null ? "n/a" : format.format(value)}
                     </span>
                     <ChevronRight size={13} />
                   </button>
@@ -442,12 +441,12 @@ function SegmentDetail({
       <div className="detail-stats">
         <div>
           <span>Crashes</span>
-          <strong>{crashes === null ? "—" : format.format(crashes)}</strong>
+          <strong>{crashes === null ? "n/a" : format.format(crashes)}</strong>
         </div>
         <div>
           <span>Collisions</span>
           <strong>
-            {collisions === null ? "—" : format.format(collisions)}
+            {collisions === null ? "n/a" : format.format(collisions)}
           </strong>
         </div>
       </div>
@@ -455,7 +454,7 @@ function SegmentDetail({
         <p role="status">Loading this year…</p>
       ) : (
         (crashes === null || collisions === null) && (
-          <p>— means no reliable count is available.</p>
+          <p>n/a means no reliable count is available.</p>
         )
       )}
       {aadt && (
