@@ -47,6 +47,13 @@ export default function Methodology() {
             unavailable. Zero is shown only for a segment and year with verified
             coverage.
           </p>
+          <p>
+            The all years view adds up the years with a reliable count and
+            leaves the others out, so a segment may be counted over fewer years
+            than the dataset covers. Its color follows the yearly average, which
+            keeps the same bands as a single year. The All events view adds
+            crashes and collisions and uses its own bands.
+          </p>
         </section>
         <section>
           <h2>Traffic and comparisons</h2>

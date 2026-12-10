@@ -27,9 +27,11 @@ After changing the API contract, run `npm run api:types` to regenerate `openapi.
 
 Annual counts are `null` when no reliable count exists: an unverified segment and year with no assigned events. Zero means a verified count. The API decides this once and the frontend only displays it.
 
+The all-years view comes from `/api/datasets/{dataset}/summary`. It sums each segment over its reliable years only and reports `years_counted`. A segment with no reliable year is `null`. Colours use the yearly average (the total divided by `years_counted`, rounded up) so each band means the same as in a single year. The "all events" view adds crashes and collisions and has its own bands, the sums of the two thresholds.
+
 ## Dataset versions and rollback
 
-The map loads a dataset manifest, immutable segment geometry and one year of statistics. Geometry and statistics share a version identifier. A failed update leaves the previous active snapshot untouched. PostgreSQL transactions and advisory locks serialize writes. Two snapshots are retained to support rollback.
+The map loads a dataset manifest, immutable segment geometry and one year of statistics, or the all-years summary. Geometry and statistics share a version identifier. A failed update leaves the previous active snapshot untouched. PostgreSQL transactions and advisory locks serialize writes. Two snapshots are retained to support rollback.
 
 Statistics responses are cached as immutable per snapshot, and they include derived colours and rates. After changing the colour bands or the rate formula, import a new snapshot so caches do not serve old values.
 

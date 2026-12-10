@@ -31,7 +31,7 @@
 
 ---
 
-**Crash Contour** is an interactive road safety map for Poland. Choose a year and switch between crashes and collisions to see where events were recorded along the surveyed national road network.
+**Crash Contour** is an interactive road safety map for Poland. Choose a year, or all years together, and switch between crashes, collisions and both to see where events were recorded along the surveyed national road network.
 
 Search for a road such as **A4** and open a segment to see its length, event counts and average daily traffic. Copy the URL to share the same year, filter and selected segment.
 
