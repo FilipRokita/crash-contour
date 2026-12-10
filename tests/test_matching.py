@@ -72,6 +72,41 @@ def test_combine_sums_only_reliable_years():
     assert (one.years_counted, one.crashes, one.collisions, one.total) == (2, 5, 6, 11)
     assert one.verified
     assert (two.years_counted, two.total, two.verified) == (0, 0, False)
-    # 5 crashes over 2 years average 2.5, which rounds up into the 3-5 band.
-    assert average_color("crash", 5, 2) == "#f7b733"
-    assert average_color("crash", 0, 0) == "#51586c"
+    # 5 crashes over 2 years average 2.5, which rounds up into the 3 band.
+    assert average_color("crash", 5, 2) == "#f08a2b"
+    assert average_color("crash", 0, 0) == "#a9b8cf"
+
+
+def test_bands_are_increasing_and_have_a_zero_band_and_five_ramp_colors():
+    from backend.crash_contour.domain.models import BANDS, RAMP, ZERO_COLOR
+
+    for bands in BANDS.values():
+        uppers = [upper for upper, _, _ in bands]
+        assert uppers[0] == 0 and uppers[-1] is None
+        assert uppers[:-1] == sorted(set(uppers[:-1]))
+        assert [color for _, _, color in bands] == [ZERO_COLOR, *RAMP]
+
+
+def test_band_edges_pick_the_documented_colors():
+    from backend.crash_contour.domain.models import RAMP, ZERO_COLOR, band_color
+
+    assert band_color("all", 0) == ZERO_COLOR
+    assert [band_color("all", n) for n in (1, 5, 6, 11, 12, 20, 21, 40, 41)] == [
+        RAMP[0],
+        RAMP[0],
+        RAMP[1],
+        RAMP[1],
+        RAMP[2],
+        RAMP[2],
+        RAMP[3],
+        RAMP[3],
+        RAMP[4],
+    ]
+    assert [band_color("crash", n) for n in (1, 2, 3, 4, 5, 6)] == [
+        RAMP[0],
+        RAMP[1],
+        RAMP[2],
+        RAMP[3],
+        RAMP[3],
+        RAMP[4],
+    ]

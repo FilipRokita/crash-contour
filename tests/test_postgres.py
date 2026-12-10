@@ -50,5 +50,11 @@ def test_atomic_publish_api_and_retention(repository):
         summary = client.get(f"/api/datasets/{third.id}/summary")
         assert summary.status_code == 200
         assert summary.json()["years"] == list(third.years)
+        segment = client.get(f"/api/datasets/{third.id}/segments").json()["features"][0]["id"]
+        history = client.get(f"/api/datasets/{third.id}/segments/{segment}/history")
+        assert history.status_code == 200
+        assert [item["year"] for item in history.json()["years"]] == list(third.years)
+        missing = client.get(f"/api/datasets/{third.id}/segments/nope/history")
+        assert missing.status_code == 404
         assert client.get("/api/datasets/invalid/years/2021").status_code == 422
         assert client.get(f"/api/datasets/{third.id}/years/2000").status_code == 404

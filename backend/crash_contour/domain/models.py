@@ -105,36 +105,34 @@ def combine(stats: Iterable[AnnualStats]) -> list[PeriodStats]:
 
 ALL = "all"
 
-# Shared fixed thresholds keep the same color meaningful across years.
+ZERO_COLOR = "#4a5368"
+NO_COUNT_COLOR = "#a9b8cf"
+# Pale yellow to dark crimson: the lightness steps keep the bands apart for color-blind viewers.
+RAMP = ["#fdf0a8", "#fbc547", "#f08a2b", "#d6423a", "#96174f"]
+
+
+def _bands(*bands: tuple[int | None, str]) -> list[tuple[int | None, str, str]]:
+    """A zero band plus five ramp bands; each entry is the band's upper bound and label."""
+    return [(0, "0", ZERO_COLOR)] + [
+        (upper, label, color) for (upper, label), color in zip(bands, RAMP, strict=True)
+    ]
+
+
+# Fixed thresholds keep the same color meaningful across years. They follow the spread of the
+# yearly average per segment over the 1,706 segments with a reliable count (2018-2024):
+# events about p25 5, p50 11, p75 20, p90 33; crashes mostly 1 to 3; collisions close to events.
 BANDS: dict[str, list[tuple[int | None, str, str]]] = {
-    EventKind.CRASH: [
-        (0, "0", "#6c78a0"),
-        (2, "1–2", "#f4e285"),
-        (5, "3–5", "#f7b733"),
-        (10, "6–10", "#f2762e"),
-        (None, "11+", "#e03a52"),
-    ],
-    EventKind.COLLISION: [
-        (0, "0", "#6c78a0"),
-        (9, "1–9", "#f4e285"),
-        (24, "10–24", "#f7b733"),
-        (49, "25–49", "#f2762e"),
-        (None, "50+", "#e03a52"),
-    ],
-    # Crash and collision thresholds added together.
-    ALL: [
-        (0, "0", "#6c78a0"),
-        (11, "1–11", "#f4e285"),
-        (29, "12–29", "#f7b733"),
-        (59, "30–59", "#f2762e"),
-        (None, "60+", "#e03a52"),
-    ],
+    EventKind.CRASH: _bands((1, "1"), (2, "2"), (3, "3"), (5, "4–5"), (None, "6+")),
+    EventKind.COLLISION: _bands(
+        (5, "1–5"), (10, "6–10"), (20, "11–20"), (35, "21–35"), (None, "36+")
+    ),
+    ALL: _bands((5, "1–5"), (11, "6–11"), (20, "12–20"), (40, "21–40"), (None, "41+")),
 }
 
 
 def band_color(kind: str, count: int | None) -> str:
     if count is None:
-        return "#51586c"
+        return NO_COUNT_COLOR
     return next(color for upper, _, color in BANDS[kind] if upper is None or count <= upper)
 
 

@@ -89,6 +89,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/datasets/{dataset}/segments/{segment}/history": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** History */
+        get: operations["history_api_datasets__dataset__segments__segment__history_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -214,6 +231,15 @@ export interface components {
             /** Statistics */
             statistics: components["schemas"]["AnnualResult"][];
         };
+        /** SegmentHistory */
+        SegmentHistory: {
+            /** Dataset */
+            dataset: string;
+            /** Segment Id */
+            segment_id: string;
+            /** Years */
+            years: components["schemas"]["YearCount"][];
+        };
         /** SegmentProperties */
         SegmentProperties: {
             /** Road */
@@ -245,6 +271,17 @@ export interface components {
             input?: unknown;
             /** Context */
             ctx?: Record<string, never>;
+        };
+        /** YearCount */
+        YearCount: {
+            /** Year */
+            year: number;
+            /** Crashes */
+            crashes: number | null;
+            /** Collisions */
+            collisions: number | null;
+            /** Total */
+            total: number | null;
         };
     };
     responses: never;
@@ -378,6 +415,38 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PeriodSummary"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    history_api_datasets__dataset__segments__segment__history_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                dataset: string;
+                segment: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SegmentHistory"];
                 };
             };
             /** @description Validation Error */

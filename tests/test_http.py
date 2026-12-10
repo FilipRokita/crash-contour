@@ -54,6 +54,9 @@ class FakeReader:
     def all_years(self, snapshot_id):
         return self.rows
 
+    def history(self, snapshot_id, segment_id):
+        return self.rows
+
 
 def client(reader):
     return TestClient(create_app(reader))
@@ -71,7 +74,7 @@ def test_manifest_lists_legends_for_each_view():
     body = client(FakeReader(info=info)).get("/api/dataset").json()
     assert body["id"] == SNAPSHOT
     assert set(body["legends"]) == {"crash", "collision", "all"}
-    assert body["legends"]["crash"][0] == {"label": "0", "color": "#6c78a0"}
+    assert body["legends"]["crash"][0] == {"label": "0", "color": "#4a5368"}
 
 
 def test_geometry_is_immutable_and_missing_datasets_are_404():
@@ -88,9 +91,9 @@ def test_unverified_zero_is_unknown_and_verified_zero_is_zero():
     assert "immutable" in response.headers["cache-control"]
     unverified, verified = response.json()["statistics"]
     assert (unverified["crashes"], unverified["collisions"]) == (3, None)
-    assert unverified["collision_color"] == "#51586c"
+    assert unverified["collision_color"] == "#a9b8cf"
     assert (verified["crashes"], verified["collisions"]) == (0, 0)
-    assert verified["crash_color"] == "#6c78a0"
+    assert verified["crash_color"] == "#4a5368"
 
 
 def test_year_total_follows_the_same_reliability_rule():
@@ -124,15 +127,42 @@ def test_summary_sums_reliable_years_and_colors_by_yearly_average():
     assert (counted["crashes"], counted["collisions"], counted["total"]) == (6, 30, 36)
     assert counted["years_counted"] == 2
     # Averages: 3 crashes, 15 collisions and 18 events a year.
-    assert counted["crash_color"] == "#f7b733"
-    assert counted["collision_color"] == "#f7b733"
-    assert counted["total_color"] == "#f7b733"
+    assert counted["crash_color"] == "#f08a2b"
+    assert counted["collision_color"] == "#f08a2b"
+    assert counted["total_color"] == "#f08a2b"
     assert (unknown["crashes"], unknown["total"], unknown["years_counted"]) == (None, None, 0)
-    assert unknown["total_color"] == "#51586c"
+    assert unknown["total_color"] == "#a9b8cf"
 
 
 def test_summary_of_a_missing_dataset_is_404():
     assert client(FakeReader()).get(f"/api/datasets/{SNAPSHOT}/summary").status_code == 404
+
+
+def test_segment_history_marks_unreliable_years_as_unknown():
+    rows = [
+        history("a", 2020, 4, 20, True),
+        history("a", 2021, 0, 0, False),
+        history("a", 2022, 0, 0, True),
+    ]
+    response = client(FakeReader(rows=rows)).get(f"/api/datasets/{SNAPSHOT}/segments/a/history")
+    assert "immutable" in response.headers["cache-control"]
+    body = response.json()
+    assert body["segment_id"] == "a"
+    assert [(y["year"], y["crashes"], y["collisions"], y["total"]) for y in body["years"]] == [
+        (2020, 4, 20, 24),
+        (2021, None, None, None),
+        (2022, 0, 0, 0),
+    ]
+
+
+def test_segment_history_of_an_unknown_segment_is_404():
+    path = f"/api/datasets/{SNAPSHOT}/segments/a/history"
+    assert client(FakeReader()).get(path).status_code == 404
+
+
+def test_segment_history_rejects_a_malformed_segment_id():
+    path = f"/api/datasets/{SNAPSHOT}/segments/a%20b/history"
+    assert client(FakeReader()).get(path).status_code == 422
 
 
 @pytest.mark.parametrize(

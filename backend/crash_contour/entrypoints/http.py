@@ -23,6 +23,7 @@ from .settings import Settings
 
 SnapshotId = Annotated[str, Path(pattern=r"^[a-f0-9]{64}$")]
 Year = Annotated[int, Path(ge=1900, le=2100)]
+SegmentId = Annotated[str, Path(pattern=r"^[A-Za-z0-9._-]{1,64}$")]
 
 
 class LegendBand(BaseModel):
@@ -104,6 +105,20 @@ class PeriodSummary(BaseModel):
     dataset: str
     years: list[int]
     statistics: list[AnnualResult]
+
+
+class YearCount(BaseModel):
+    year: int
+    # None means no reliable count for that segment-year, never zero.
+    crashes: int | None
+    collisions: int | None
+    total: int | None
+
+
+class SegmentHistory(BaseModel):
+    dataset: str
+    segment_id: str
+    years: list[YearCount]
 
 
 def _reliable(count: int, verified: bool) -> int | None:
@@ -225,5 +240,23 @@ def create_app(reader: DatasetReader | None = None) -> FastAPI:
             years=sorted({item.year for item in stats}),
             statistics=[_period_result(period) for period in combine(stats)],
         )
+
+    @app.get("/api/datasets/{dataset}/segments/{segment}/history")
+    def history(dataset: SnapshotId, segment: SegmentId, response: Response) -> SegmentHistory:
+        rows = repository().history(dataset, segment)
+        if rows is None:
+            raise HTTPException(404, "Segment not found in this dataset")
+        response.headers["Cache-Control"] = "public, max-age=3600, immutable"
+        years = []
+        for item in (AnnualStats(**row) for row in rows):
+            years.append(
+                YearCount(
+                    year=item.year,
+                    crashes=_reliable(item.crashes, item.verified),
+                    collisions=_reliable(item.collisions, item.verified),
+                    total=_reliable(item.crashes + item.collisions, item.verified),
+                )
+            )
+        return SegmentHistory(dataset=dataset, segment_id=segment, years=years)
 
     return app

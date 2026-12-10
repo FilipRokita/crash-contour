@@ -27,7 +27,7 @@ export function colorOf(stats: AnnualResult | undefined, view: View) {
       : view === "collision"
         ? stats?.collision_color
         : stats?.total_color;
-  return color ?? "#51586c";
+  return color ?? "#a9b8cf";
 }
 
 export async function read<T>(path: string, signal: AbortSignal): Promise<T> {

@@ -27,7 +27,9 @@ After changing the API contract, run `npm run api:types` to regenerate `openapi.
 
 Annual counts are `null` when no reliable count exists: an unverified segment and year with no assigned events. Zero means a verified count. The API decides this once and the frontend only displays it.
 
-The all-years view comes from `/api/datasets/{dataset}/summary`. It sums each segment over its reliable years only and reports `years_counted`. A segment with no reliable year is `null`. Colours use the yearly average (the total divided by `years_counted`, rounded up) so each band means the same as in a single year. The "all events" view adds crashes and collisions and has its own bands, the sums of the two thresholds.
+The all-years view comes from `/api/datasets/{dataset}/summary`. It sums each segment over its reliable years only and reports `years_counted`. A segment with no reliable year is `null`. Colours use the yearly average (the total divided by `years_counted`, rounded up) so each band means the same as in a single year. Each view has its own bands, tuned to the yearly average per segment over the segments with a reliable count (2018 to 2024): all events 1–5, 6–11, 12–20, 21–40, 41+; crashes 1, 2, 3, 4–5, 6+ (most segments see one to three a year); collisions 1–5, 6–10, 11–20, 21–35, 36+. Zero is a separate slate band, and "no reliable count" is a lighter grey that the map draws dashed. Bands live in `domain/models.py`.
+
+`GET /api/datasets/{dataset}/segments/{segment}/history` returns one segment's counts per year (`null` where the count is not reliable), for the per-year bars in the segment card.
 
 ## Dataset versions and rollback
 

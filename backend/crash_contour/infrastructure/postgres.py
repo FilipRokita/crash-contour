@@ -200,6 +200,27 @@ class PostgresDatasets:
                 for row in conn.execute(statement).mappings()
             ]
 
+    def history(self, snapshot_id: str, segment_id: str) -> list[dict] | None:
+        with self.engine.connect() as conn:
+            statement = (
+                sa.select(annual)
+                .where(annual.c.dataset_id == snapshot_id, annual.c.segment_id == segment_id)
+                .order_by(annual.c.year)
+            )
+            rows = [
+                asdict(
+                    AnnualStats(
+                        row["segment_id"],
+                        row["year"],
+                        row["crashes"],
+                        row["collisions"],
+                        row["verified"],
+                    )
+                )
+                for row in conn.execute(statement).mappings()
+            ]
+            return rows or None
+
     def publish(self, snapshot: Snapshot) -> bool:
         with self.engine.begin() as conn:
             lock_dataset_writes(conn)
