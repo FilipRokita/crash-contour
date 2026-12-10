@@ -23,6 +23,8 @@ Use an XML export of crash and collision records from the Polish police register
 
 Pass a local XML file, a tar archive of XML files, or a normalized CSV with `id,year,region,kind,road,chainage_km`. CSV optionally accepts `longitude,latitude`. Kinds are `crash` and `collision`, and region is the two-digit administrative code. The XML adapter classifies injury and fatality outcomes using the event participant outcome fields. The pipeline keeps only fields needed for assignment.
 
+A malformed CSV row stops the import and the error names the row. The traffic CSV skips blank rows and empty `aadt` cells. A year that is not a plain number makes the record invalid.
+
 Keep raw inputs, reports and local conversion files in an ignored directory such as `data/`. Use synthetic fixtures for tests. Publish only aggregate statistics, segment geometry and dataset metadata. Keep map attribution and road and traffic citations with the views that use them.
 
 ## Import a dataset
@@ -48,6 +50,8 @@ flowchart TD
 
 2. **Review the report.** Confirm that the selected years are complete. The report counts all input records, matching outcomes, duplicates and assignment shares. It classifies records outside `--years` as invalid and breaks down results by year, region, event type and outcome.
 3. **Activate the dataset.** Rerun the command without `--dry-run`. Reimport manually when updated input is available.
+
+The snapshot id follows the input files, the selected years, the GPS fallback and the reference years of the matcher. Changing any of them creates a new snapshot instead of reporting that the dataset is already imported.
 
 The previous snapshot remains available for rollback. Use `npm run data:rollback` to restore it or `npm run data:prune` to delete archived versions. When changing activation, verify retries and concurrent writes.
 

@@ -100,6 +100,8 @@ Keep the repo usable by any coding agent. When there is an agent-specific
 pattern and an agent-neutral standard for the same thing, use the standard.
 For example, instructions live in `AGENTS.md`, not `CLAUDE.md` or `GEMINI.md`.
 Add agent-specific files or config only when no neutral option exists.
+Skills live in `.agents/skills`, and `.claude/skills` is a symlink to it, so
+there is one source.
 
 ## 6. Secrets
 
