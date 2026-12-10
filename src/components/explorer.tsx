@@ -60,13 +60,8 @@ function fromLocation(years: number[]): Filters {
   const candidate = Number(params.get("year"));
   const kind = params.get("kind");
   return {
-    year:
-      params.get("year") === "all"
-        ? "all"
-        : years.includes(candidate)
-          ? candidate
-          : (years.at(-1) ?? 0),
-    kind: kind === "collision" || kind === "all" ? kind : "crash",
+    year: years.includes(candidate) ? candidate : "all",
+    kind: kind === "crash" || kind === "collision" ? kind : "all",
     road: params.get("road") ?? "",
     selection: params.get("segment") ?? "",
   };
@@ -95,8 +90,8 @@ export function Explorer() {
     loading: true,
   });
   const [filters, setFilters] = useState<Filters>({
-    year: 0,
-    kind: "crash",
+    year: "all",
+    kind: "all",
     road: "",
     selection: "",
   });
@@ -184,8 +179,8 @@ export function Explorer() {
       setFilters(values);
       if (next.year !== undefined) setAnnualError(false);
       const params = new URLSearchParams();
-      if (values.year) params.set("year", String(values.year));
-      if (values.kind !== "crash") params.set("kind", values.kind);
+      if (values.year !== "all") params.set("year", String(values.year));
+      if (values.kind !== "all") params.set("kind", values.kind);
       if (values.road) params.set("road", values.road);
       if (values.selection) params.set("segment", values.selection);
       const suffix = params.size ? "?" + params : "";
@@ -265,7 +260,17 @@ export function Explorer() {
                 </select>
                 <ChevronDown size={15} />
               </div>
-              <div className="event-toggle" aria-label="Event type">
+              <div
+                className="event-toggle"
+                role="group"
+                aria-label="Event type"
+              >
+                <button
+                  aria-pressed={kind === "all"}
+                  onClick={() => update({ kind: "all" })}
+                >
+                  All
+                </button>
                 <button
                   aria-pressed={kind === "crash"}
                   onClick={() => update({ kind: "crash" })}
@@ -277,12 +282,6 @@ export function Explorer() {
                   onClick={() => update({ kind: "collision" })}
                 >
                   Collisions
-                </button>
-                <button
-                  aria-pressed={kind === "all"}
-                  onClick={() => update({ kind: "all" })}
-                >
-                  All
                 </button>
               </div>
               <label className="road-search">

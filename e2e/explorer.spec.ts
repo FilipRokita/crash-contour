@@ -131,12 +131,14 @@ test("shows an API failure and recovers after retry", async ({ page }) => {
   ).toBeVisible();
 });
 
-test("shows all years and all events together", async ({ page }) => {
+test("opens on all years and all events", async ({ page }) => {
   await page.goto("/");
-  await page.getByRole("combobox", { name: "Year" }).selectOption("all");
-  await page.getByRole("button", { name: "All", exact: true }).click();
-  await expect(page).toHaveURL(/year=all/);
-  await expect(page).toHaveURL(/kind=all/);
+  await expect(page.getByRole("combobox", { name: "Year" })).toHaveValue("all");
+  const kinds = page
+    .getByRole("group", { name: "Event type" })
+    .getByRole("button");
+  await expect(kinds.first()).toHaveText("All");
+  await expect(kinds.first()).toHaveAttribute("aria-pressed", "true");
   await expect(page.getByText("Assigned events, yearly average")).toBeVisible();
   await page.getByRole("textbox", { name: "Search by road number" }).fill("S7");
   await page
@@ -146,12 +148,16 @@ test("shows all years and all events together", async ({ page }) => {
   const detail = page.getByRole("region", { name: "Selected segment" });
   await expect(detail.getByText("Recorded events · 2020–2024")).toBeVisible();
   await expect(detail.getByText("All events")).toBeVisible();
+  await expect(page).not.toHaveURL(/year=|kind=/);
 });
 
-test("an all-years link restores the same view", async ({ page }) => {
-  await page.goto("/?year=all&kind=all");
-  await expect(page.getByRole("combobox", { name: "Year" })).toHaveValue("all");
+test("a link to one year and one kind restores that view", async ({ page }) => {
+  await page.goto("/?year=2021&kind=crash");
+  await expect(page.getByRole("combobox", { name: "Year" })).toHaveValue(
+    "2021",
+  );
   await expect(
-    page.getByRole("button", { name: "All", exact: true }),
+    page.getByRole("button", { name: "Crashes", exact: true }),
   ).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByText("Assigned crashes")).toBeVisible();
 });
