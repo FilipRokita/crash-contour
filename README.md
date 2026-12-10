@@ -1,4 +1,4 @@
-<h1 align="center">Crash Contour</h1>
+# Crash Contour - road safety map of Poland
 
 <p align="center">
   <img src="docs/images/brand-tile.png" alt="Crash Contour logo" width="416">
