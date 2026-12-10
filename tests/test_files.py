@@ -1,10 +1,48 @@
 import io
+import json
 import tarfile
 
 import pytest
 
 from backend.crash_contour.domain.models import EventKind
-from backend.crash_contour.infrastructure.files import chainage, events_from, road_number
+from backend.crash_contour.infrastructure.files import (
+    chainage,
+    events_from,
+    fingerprint,
+    network_from,
+    road_number,
+)
+
+EVENT_HEADER = "id,year,region,kind,road,chainage_km\n"
+
+
+def write_network(tmp_path, ids=("1",)):
+    features = [
+        {
+            "type": "Feature",
+            "geometry": {"type": "LineString", "coordinates": [[17.0, 51.0], [17.1, 51.1]]},
+            "properties": {
+                "segment_id": segment_id,
+                "road": "A4",
+                "name": "Example",
+                "length_km": 10,
+                "start_km": "0",
+                "end_km": "10",
+                "region": "02",
+            },
+        }
+        for segment_id in ids
+    ]
+    path = tmp_path / "network.geojson"
+    path.write_text(json.dumps({"type": "FeatureCollection", "features": features}))
+    return path
+
+
+def traffic_aadt(tmp_path, text):
+    traffic = tmp_path / "traffic.csv"
+    traffic.write_text(text)
+    (segment,), _ = network_from(write_network(tmp_path), traffic, None)
+    return segment.aadt
 
 
 def test_streaming_xml_archive_never_extracts_members(tmp_path):
@@ -43,3 +81,37 @@ def test_numeric_normalization():
     assert chainage("NaN") is None
     assert road_number("S 008") == "S8"
     assert road_number("P1234D") is None
+
+
+def test_fingerprint_does_not_require_a_projection_file(tmp_path):
+    for suffix in (".shp", ".shx", ".dbf"):
+        (tmp_path / f"roads{suffix}").write_bytes(b"data")
+    before = fingerprint([tmp_path / "roads.shp"], "config")
+    (tmp_path / "roads.prj").write_bytes(b"crs")
+    assert fingerprint([tmp_path / "roads.shp"], "config") != before
+
+
+def test_traffic_csv_skips_blank_rows_and_missing_values(tmp_path):
+    assert traffic_aadt(tmp_path, "segment_id,aadt\n\n1,100\n") == 100
+    assert traffic_aadt(tmp_path, "segment_id,aadt\n1,\n2,200\n") is None
+
+
+def test_traffic_csv_reports_the_row_of_a_bad_value(tmp_path):
+    with pytest.raises(ValueError, match="row 3.*aadt"):
+        traffic_aadt(tmp_path, "segment_id,aadt\n2,200\n1,abc\n")
+    with pytest.raises(ValueError, match="row 2"):
+        traffic_aadt(tmp_path, "segment_id,aadt\n1\n")
+
+
+def test_event_csv_reports_a_short_row(tmp_path):
+    path = tmp_path / "events.csv"
+    path.write_text(EVENT_HEADER + "1,2020\n")
+    with pytest.raises(ValueError, match="row 2"):
+        list(events_from(path))
+
+
+def test_event_year_must_be_a_plain_number(tmp_path):
+    path = tmp_path / "events.csv"
+    path.write_text(EVENT_HEADER + "1,\u00b2,02,crash,A4,1\n")
+    (event,) = events_from(path)
+    assert event.year is None

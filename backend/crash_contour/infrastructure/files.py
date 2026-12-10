@@ -109,7 +109,7 @@ def _xml(stream, prefix: str) -> Iterator[Event]:
             return (element.findtext("{*}" + name) or "").strip()
 
         date = field("DATA_ZDARZ") or field("DATA_ZDARZENIA")
-        year = int(date[:4]) if len(date) >= 10 and date[:4].isdigit() else None
+        year = int(date[:4]) if len(date) >= 10 and date[:4].isdecimal() else None
         impact = {item.text for item in element.iter("{*}STUC_KOD") if item.text}
         event_id = field("ID")
         kind = (
@@ -144,12 +144,14 @@ def _csv_events(path: Path) -> Iterator[Event]:
         if not required.issubset(rows.fieldnames or []):
             raise ValueError("Event CSV requires id, year, region, kind, road and chainage_km")
         for ordinal, row in enumerate(rows, start=2):
+            if None in row or None in row.values():
+                raise ValueError(f"Event CSV row {ordinal} does not match the header")
             year = row["year"].strip()
             kind = row["kind"].strip().lower()
             event_id = row["id"].strip()
             yield Event(
                 event_id or f"missing:csv:{ordinal}",
-                int(year) if year.isdigit() else None,
+                int(year) if year.isdecimal() else None,
                 row["region"].strip().zfill(2) if row["region"].strip() else "",
                 EventKind(kind) if event_id and kind in EventKind else None,
                 road_number(row["road"]),
@@ -219,12 +221,20 @@ def _traffic(path: Path) -> dict[str, tuple[int, int | None]]:
         rows = csv.reader(stream)
         first = next(rows, [])
         if {"segment_id", "aadt"}.issubset(first):
-            for row in rows:
+            for number, row in enumerate(rows, start=2):
+                if not any(cell.strip() for cell in row):
+                    continue
+                if len(row) != len(first):
+                    raise ValueError(f"Traffic CSV row {number} does not match the header")
                 item = dict(zip(first, row, strict=True))
+                value = item["aadt"].strip()
                 year = item.get("measurement_year", "").strip()
-                value = int(item["aadt"])
-                if value > 0:
-                    result[item["segment_id"].strip()] = (value, int(year) if year else None)
+                if not value:
+                    continue
+                if not value.isdecimal() or (year and not year.isdecimal()):
+                    raise ValueError(f"Traffic CSV row {number} has an invalid aadt or year")
+                if int(value) > 0:
+                    result[item["segment_id"].strip()] = (int(value), int(year) if year else None)
         elif first and first[0] == "Field1":
             for row in rows:
                 if len(row) > 7 and re.fullmatch(r"\d{5,6}", row[0]) and row[7].isdigit():
@@ -340,6 +350,7 @@ def fingerprint(paths: Iterable[Path | None], configuration: str) -> str:
             if path.suffix.lower() == ".shp":
                 for suffix in (".shx", ".dbf", ".prj"):
                     sidecar = path.with_suffix(suffix)
-                    with sidecar.open("rb") as stream:
-                        digest.update(hashlib.file_digest(stream, "sha256").digest())
+                    if sidecar.exists():
+                        with sidecar.open("rb") as stream:
+                            digest.update(hashlib.file_digest(stream, "sha256").digest())
     return digest.hexdigest()
