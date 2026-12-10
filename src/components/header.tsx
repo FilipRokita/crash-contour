@@ -1,4 +1,4 @@
-import { ArrowUpRight, Layers3, Map as MapIcon, BookOpen } from "lucide-react";
+import { ArrowUpRight, Map as MapIcon, BookOpen } from "lucide-react";
 import Link from "next/link";
 
 export function Header({
@@ -12,7 +12,22 @@ export function Header({
     <header className="topbar">
       <Link href="/" className="brand" aria-label="Crash Contour home">
         <span className="brand-mark">
-          <Layers3 size={20} strokeWidth={2.1} />
+          <svg width="28" height="28" viewBox="0 0 48 48" aria-hidden="true">
+            <g transform="translate(1.8 0)" fill="none">
+              <path
+                d="M35.87 14.04A15.5 15.5 0 1 0 35.87 33.96"
+                stroke="#04201d"
+                strokeWidth="9"
+                strokeLinecap="round"
+              />
+              <path
+                d="M34.34 12.46A15.5 15.5 0 1 0 34.34 35.54"
+                stroke="#3dd6c6"
+                strokeWidth="1.8"
+                strokeDasharray="2.70 4.16"
+              />
+            </g>
+          </svg>
         </span>
         <span>
           Crash<span className="brand-accent"> Contour</span>
