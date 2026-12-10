@@ -10,7 +10,12 @@ import {
   type LngLatBoundsLike,
 } from "maplibre-gl";
 import { LocateFixed, Minus, Plus } from "lucide-react";
-import type { AnnualResult, RoadSegment, EventKind } from "@/lib/api";
+import {
+  colorOf,
+  type AnnualResult,
+  type RoadSegment,
+  type View,
+} from "@/lib/api";
 
 setWorkerUrl(
   new URL(
@@ -35,7 +40,7 @@ export function RoadMap({
 }: {
   segments: RoadSegment[];
   statistics: Map<string, AnnualResult>;
-  kind: EventKind;
+  kind: View;
   selection: string;
   road: string;
   onSelect: (id: string) => void;
@@ -150,9 +155,7 @@ export function RoadMap({
       type: "FeatureCollection",
       features: segments.map((segment) => {
         const stats = statistics.get(segment.id);
-        const color =
-          (kind === "crash" ? stats?.crash_color : stats?.collision_color) ??
-          "#51586c";
+        const color = colorOf(stats, kind);
         return {
           type: "Feature",
           geometry: segment.geometry,

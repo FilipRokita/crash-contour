@@ -17,13 +17,15 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import {
+  countOf,
   read,
   type AnnualResult,
   type ComparisonYear,
-  type EventKind,
   type Manifest,
+  type PeriodSummary,
   type RoadSegment,
   type SegmentCollection,
+  type View,
 } from "@/lib/api";
 
 const RoadMap = dynamic(
@@ -34,9 +36,15 @@ const format = new Intl.NumberFormat("en-GB");
 const decimal = new Intl.NumberFormat("en-GB", { maximumFractionDigits: 1 });
 const PAGE_SIZE = 40;
 
+type YearFilter = number | "all";
+type Loaded = {
+  dataset: string;
+  year: YearFilter;
+  statistics: AnnualResult[];
+};
 type Filters = {
-  year: number;
-  kind: EventKind;
+  year: YearFilter;
+  kind: View;
   road: string;
   selection: string;
 };
@@ -50,9 +58,15 @@ type RequestState = {
 function fromLocation(years: number[]): Filters {
   const params = new URLSearchParams(window.location.search);
   const candidate = Number(params.get("year"));
+  const kind = params.get("kind");
   return {
-    year: years.includes(candidate) ? candidate : (years.at(-1) ?? 0),
-    kind: params.get("kind") === "collision" ? "collision" : "crash",
+    year:
+      params.get("year") === "all"
+        ? "all"
+        : years.includes(candidate)
+          ? candidate
+          : (years.at(-1) ?? 0),
+    kind: kind === "collision" || kind === "all" ? kind : "crash",
     road: params.get("road") ?? "",
     selection: params.get("segment") ?? "",
   };
@@ -67,9 +81,11 @@ function coverageLabel(years: number[]) {
     : years.join(", ");
 }
 
-function count(stats: AnnualResult | undefined, kind: EventKind) {
-  return (kind === "crash" ? stats?.crashes : stats?.collisions) ?? null;
-}
+const KIND_LABELS: Record<View, string> = {
+  crash: "crashes",
+  collision: "collisions",
+  all: "events",
+};
 
 export function Explorer() {
   const [request, setRequest] = useState<RequestState>({
@@ -84,7 +100,7 @@ export function Explorer() {
     road: "",
     selection: "",
   });
-  const [annual, setAnnual] = useState<ComparisonYear | null>(null);
+  const [annual, setAnnual] = useState<Loaded | null>(null);
   const [annualError, setAnnualError] = useState(false);
   const [attempt, setAttempt] = useState(0);
   const [limit, setLimit] = useState(PAGE_SIZE);
@@ -132,11 +148,23 @@ export function Explorer() {
   useEffect(() => {
     if (!id || !year) return;
     const controller = new AbortController();
-    read<ComparisonYear>("datasets/" + id + "/years/" + year, controller.signal)
-      .then(setAnnual)
-      .catch(() => {
-        if (!controller.signal.aborted) setAnnualError(true);
-      });
+    const request =
+      year === "all"
+        ? read<PeriodSummary>(
+            "datasets/" + id + "/summary",
+            controller.signal,
+          ).then(({ dataset, statistics }) => ({
+            dataset,
+            year,
+            statistics,
+          }))
+        : read<ComparisonYear>(
+            "datasets/" + id + "/years/" + year,
+            controller.signal,
+          );
+    request.then(setAnnual).catch(() => {
+      if (!controller.signal.aborted) setAnnualError(true);
+    });
     return () => controller.abort();
   }, [id, year, attempt]);
 
@@ -189,8 +217,8 @@ export function Explorer() {
     if (sorted)
       results.sort(
         (a, b) =>
-          (count(statistics.get(b.id), kind) ?? -1) -
-          (count(statistics.get(a.id), kind) ?? -1),
+          (countOf(statistics.get(b.id), kind) ?? -1) -
+          (countOf(statistics.get(a.id), kind) ?? -1),
       );
     return results;
   }, [request.segments, normalizedRoad, sorted, statistics, kind]);
@@ -222,9 +250,15 @@ export function Explorer() {
                   id="year"
                   value={year}
                   onChange={(event) =>
-                    update({ year: Number(event.target.value) })
+                    update({
+                      year:
+                        event.target.value === "all"
+                          ? "all"
+                          : Number(event.target.value),
+                    })
                   }
                 >
+                  <option value="all">All years</option>
                   {[...request.data.years].reverse().map((value) => (
                     <option key={value}>{value}</option>
                   ))}
@@ -243,6 +277,12 @@ export function Explorer() {
                   onClick={() => update({ kind: "collision" })}
                 >
                   Collisions
+                </button>
+                <button
+                  aria-pressed={kind === "all"}
+                  onClick={() => update({ kind: "all" })}
+                >
+                  All
                 </button>
               </div>
               <label className="road-search">
@@ -287,7 +327,7 @@ export function Explorer() {
             >
               {annualError && (
                 <div className="empty">
-                  <p>Could not load this year.</p>
+                  <p>Could not load this data.</p>
                   <button
                     onClick={() => {
                       setAnnualError(false);
@@ -302,7 +342,7 @@ export function Explorer() {
                 <div className="empty">No roads match this search.</div>
               )}
               {visible.slice(0, limit).map((item) => {
-                const value = count(statistics.get(item.id), kind);
+                const value = countOf(statistics.get(item.id), kind);
                 return (
                   <button
                     className="segment"
@@ -373,7 +413,8 @@ export function Explorer() {
           <div className="legend">
             <strong>
               <Layers3 size={14} />
-              {kind === "crash" ? "Assigned crashes" : "Assigned collisions"}
+              Assigned {KIND_LABELS[kind]}
+              {year === "all" && ", yearly average"}
             </strong>
             <div className="legend-bands">
               {legend.map((band) => (
@@ -394,6 +435,8 @@ export function Explorer() {
             stats={statistics.get(segment.id)}
             edition={request.data!.traffic_edition}
             year={year}
+            years={request.data!.years}
+            kind={kind}
             pending={loadPending}
             close={() => update({ selection: "" })}
           />
@@ -408,19 +451,25 @@ function SegmentDetail({
   stats,
   edition,
   year,
+  years,
+  kind,
   pending,
   close,
 }: {
   segment: RoadSegment;
   stats?: AnnualResult;
   edition: string;
-  year: number;
+  year: YearFilter;
+  years: number[];
+  kind: View;
   pending: boolean;
   close: () => void;
 }) {
   const { aadt, road, name, length_km: length } = segment.properties;
-  const crashes = count(stats, "crash");
-  const collisions = count(stats, "collision");
+  const crashes = countOf(stats, "crash");
+  const collisions = countOf(stats, "collision");
+  const total = countOf(stats, "all");
+  const counted = stats?.years_counted;
   return (
     <section className="detail" aria-label="Selected segment">
       <div className="detail-heading">
@@ -437,7 +486,7 @@ function SegmentDetail({
         </button>
       </div>
       <h2>{name}</h2>
-      <p>Recorded events · {year}</p>
+      <p>Recorded events · {year === "all" ? coverageLabel(years) : year}</p>
       <div className="detail-stats">
         <div>
           <span>Crashes</span>
@@ -449,13 +498,27 @@ function SegmentDetail({
             {collisions === null ? "n/a" : format.format(collisions)}
           </strong>
         </div>
+        {kind === "all" && (
+          <div>
+            <span>All events</span>
+            <strong>{total === null ? "n/a" : format.format(total)}</strong>
+          </div>
+        )}
       </div>
       {pending ? (
-        <p role="status">Loading this year…</p>
+        <p role="status">Loading data…</p>
       ) : (
-        (crashes === null || collisions === null) && (
-          <p>n/a means no reliable count is available.</p>
-        )
+        <>
+          {counted != null && counted > 0 && counted < years.length && (
+            <p>
+              Counted over {counted} of {years.length} years with a reliable
+              count.
+            </p>
+          )}
+          {(crashes === null || collisions === null) && (
+            <p>n/a means no reliable count is available.</p>
+          )}
+        </>
       )}
       {aadt && (
         <div className="traffic">

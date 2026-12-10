@@ -189,7 +189,8 @@ select,
 }
 .event-toggle {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
   background: #0e1217;
   padding: 4px;
   border: 1px solid var(--stroke);
@@ -519,6 +520,9 @@ select,
   padding: 8px;
   border: 1px solid var(--stroke);
   border-radius: 6px;
+}
+.detail-stats div:nth-child(3) {
+  grid-column: 1 / -1;
 }
 .detail-stats span {
   color: var(--muted);
