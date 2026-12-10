@@ -8,6 +8,7 @@ import { rankRoads, rankSegments, type Metric } from "@/lib/ranking";
 import { focusedRoads, normalizeRoad } from "@/lib/roads";
 import { useDataset } from "@/lib/use-dataset";
 import { useFilters } from "@/lib/use-filters";
+import { useHistory } from "@/lib/use-history";
 import { useStatistics } from "@/lib/use-statistics";
 import { FilterCard } from "./filter-card";
 import { Header } from "./header";
@@ -38,6 +39,7 @@ export function Explorer() {
   );
   const focus = useMemo(() => focusedRoads(query, roadIds), [query, roadIds]);
   const segment = segments.find((item) => item.id === selection);
+  const history = useHistory(data?.id, segment?.id ?? "");
   const items = useMemo(
     () =>
       segments.map((item) => {
@@ -139,6 +141,10 @@ export function Explorer() {
                   years={data.years}
                   kind={kind}
                   pending={pending}
+                  history={{
+                    data: history.history,
+                    error: history.error,
+                  }}
                 />
               </>
             ) : exactRoad ? (

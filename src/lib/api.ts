@@ -5,6 +5,7 @@ export type SegmentCollection = components["schemas"]["GeometryCollection"];
 export type RoadSegment = components["schemas"]["Feature"];
 export type AnnualResult = components["schemas"]["AnnualResult"];
 export type ComparisonYear = components["schemas"]["ComparisonYear"];
+export type SegmentHistory = components["schemas"]["SegmentHistory"];
 export type PeriodSummary = components["schemas"]["PeriodSummary"];
 export type EventKind = "crash" | "collision";
 /** What the map counts: one event kind, or both added together. */

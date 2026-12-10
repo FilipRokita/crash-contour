@@ -662,30 +662,128 @@ select,
   margin: 4px 0;
   font-size: 12px;
 }
-.detail-stats {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 8px;
-  margin: 10px 0;
+.big-number {
+  display: flex;
+  align-items: flex-end;
+  gap: 12px;
+  margin: 10px 0 12px;
 }
-.detail-stats div {
-  display: grid;
+.big-number strong {
+  font-size: 42px;
+  line-height: 1;
+  font-weight: 750;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+}
+.big-number span {
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.35;
+  padding-bottom: 3px;
+}
+.big-number b {
+  color: #e9f2f2;
+  font-weight: 600;
+}
+.split-bar {
+  display: flex;
   gap: 2px;
-  padding: 8px;
-  border: 1px solid var(--line);
-  border-radius: 10px;
+  height: 8px;
+  border-radius: 4px;
+  overflow: hidden;
 }
-.detail-stats div:nth-child(3) {
-  grid-column: 1 / -1;
+.split .collisions,
+.split-bar .collisions {
+  background: #2fb9ab;
 }
-.detail-stats span {
+.split .crashes,
+.split-bar .crashes {
+  background: #fff;
+}
+.split-legend {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 8px;
   color: var(--muted);
   font-size: 12px;
 }
-.detail-stats strong {
-  color: #dff9f7;
-  font-size: 22px;
+.split-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.split-legend i {
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+}
+.split-legend b {
+  color: #e9f2f2;
+}
+.year-section {
+  margin-top: 14px;
+}
+.year-section h3 {
+  margin: 0 0 8px;
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 650;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.year-bars {
+  display: flex;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.year-bars li {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
   font-variant-numeric: tabular-nums;
+}
+.year-value,
+.year-label {
+  font-size: 11.5px;
+  color: var(--text-soft);
+}
+.year-label {
+  color: var(--muted);
+}
+.year-bars li[data-active] .year-value {
+  color: #fff;
+  font-weight: 700;
+}
+.year-bar {
+  display: flex;
+  align-items: flex-end;
+  width: 100%;
+  height: 56px;
+}
+.year-bar span {
+  width: 100%;
+  border-radius: 5px 5px 2px 2px;
+  background: rgb(61 214 198 / 0.42);
+}
+.year-bars li[data-active] .year-bar span {
+  background: var(--accent);
+}
+.year-bar span.missing {
+  height: 100%;
+  border-radius: 5px;
+  background: none;
+  border: 1.5px dashed var(--no-count);
+}
+.year-skeleton {
+  height: 90px;
+  border-radius: 10px;
+  background: rgb(255 255 255 / 0.05);
 }
 .traffic {
   display: flex;

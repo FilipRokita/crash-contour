@@ -148,8 +148,8 @@ test("opens on all years and all events", async ({ page }) => {
     .first()
     .click();
   const detail = page.getByRole("region", { name: "Selected segment" });
-  await expect(detail.getByText("Recorded events · 2020–2024")).toBeVisible();
-  await expect(detail.getByText("All events")).toBeVisible();
+  await expect(detail.getByText(/events in \d+ years/)).toBeVisible();
+  await expect(detail.getByText(/crashes \(/)).toBeVisible();
   await expect(page).not.toHaveURL(/year=|kind=/);
 });
 
@@ -254,4 +254,63 @@ test("an old link to a road and a segment opens the segment with Back to the roa
   await expect(
     panel.getByRole("region", { name: "Road segments" }),
   ).toBeVisible();
+});
+
+test("the segment card shows every year, the crash share and per km", async ({
+  page,
+}) => {
+  await page.goto("/?road=S7&segment=s7-1");
+  const card = page.getByRole("region", { name: "Selected segment" });
+  const bars = card.getByRole("list", { name: "events per year" });
+  await expect(bars.getByRole("listitem")).toHaveCount(5);
+  await expect(card.getByText(/a year per km/)).toBeVisible();
+  await expect(card.getByText(/crashes \(/)).toBeVisible();
+  await page.getByRole("button", { name: "Crashes", exact: true }).click();
+  await expect(card.getByText(/crashes \(/)).toHaveCount(0);
+  await expect(
+    card.getByRole("list", { name: "crashes per year" }),
+  ).toBeVisible();
+  await page.getByRole("combobox", { name: "Period" }).selectOption("2021");
+  await expect(card.getByText(/crashes in 2021/)).toBeVisible();
+  await expect(
+    card.getByRole("listitem").filter({ hasText: "2021" }),
+  ).toHaveAttribute("data-active", "true");
+});
+
+test("years without a reliable count are dashed, not zero", async ({
+  page,
+}) => {
+  await page.route("**/segments/s7-1/history", (route) =>
+    route.fulfill({
+      json: {
+        dataset: "x",
+        segment_id: "s7-1",
+        years: [
+          { year: 2020, crashes: 1, collisions: 4, total: 5 },
+          { year: 2021, crashes: null, collisions: null, total: null },
+        ],
+      },
+    }),
+  );
+  await page.goto("/?road=S7&segment=s7-1");
+  const card = page.getByRole("region", { name: "Selected segment" });
+  await expect(
+    card.getByRole("listitem", { name: "2021: no reliable count" }),
+  ).toBeVisible();
+  // Years missing from the response read as no count too.
+  await expect(
+    card.getByRole("listitem", { name: "2024: no reliable count" }),
+  ).toBeVisible();
+});
+
+test("a failed history request leaves the card usable", async ({ page }) => {
+  await page.route("**/segments/s7-1/history", (route) =>
+    route.fulfill({ status: 503 }),
+  );
+  await page.goto("/?road=S7&segment=s7-1");
+  const card = page.getByRole("region", { name: "Selected segment" });
+  await expect(
+    card.getByText("Could not load the yearly values."),
+  ).toBeVisible();
+  await expect(card.getByRole("heading", { level: 2 })).toBeVisible();
 });
