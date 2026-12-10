@@ -6,7 +6,7 @@ import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy.exc import IntegrityError
 
-from backend.crash_contour.entrypoints.cli import _demo
+from backend.crash_contour.entrypoints.demo import demo_snapshot
 from backend.crash_contour.entrypoints.http import create_app
 from backend.crash_contour.infrastructure.postgres import PostgresDatasets, datasets, engine_for
 
@@ -25,7 +25,7 @@ def repository():
 
 
 def test_atomic_publish_api_and_retention(repository):
-    demo = _demo()
+    demo = demo_snapshot()
     first = replace(demo, id="a" * 64)
     second = replace(demo, id="b" * 64)
     third = replace(demo, id="c" * 64)
