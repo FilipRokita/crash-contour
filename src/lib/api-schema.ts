@@ -72,6 +72,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/datasets/{dataset}/summary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Summary */
+        get: operations["summary_api_datasets__dataset__summary_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -84,16 +101,22 @@ export interface components {
             crashes: number | null;
             /** Collisions */
             collisions: number | null;
+            /** Total */
+            total: number | null;
             /** Verified */
             verified: boolean;
             /** Crash Color */
             crash_color: string;
             /** Collision Color */
             collision_color: string;
+            /** Total Color */
+            total_color: string;
             /** Crash Rate */
             crash_rate: number | null;
             /** Collision Rate */
             collision_rate: number | null;
+            /** Years Counted */
+            years_counted?: number | null;
         };
         /** ComparisonYear */
         ComparisonYear: {
@@ -104,11 +127,6 @@ export interface components {
             /** Statistics */
             statistics: components["schemas"]["AnnualResult"][];
         };
-        /**
-         * EventKind
-         * @enum {string}
-         */
-        EventKind: "crash" | "collision";
         /** Feature */
         Feature: {
             /**
@@ -186,6 +204,15 @@ export interface components {
                 number,
                 number
             ][][];
+        };
+        /** PeriodSummary */
+        PeriodSummary: {
+            /** Dataset */
+            dataset: string;
+            /** Years */
+            years: number[];
+            /** Statistics */
+            statistics: components["schemas"]["AnnualResult"][];
         };
         /** SegmentProperties */
         SegmentProperties: {
@@ -320,6 +347,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ComparisonYear"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    summary_api_datasets__dataset__summary_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                dataset: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PeriodSummary"];
                 };
             };
             /** @description Validation Error */

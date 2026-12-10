@@ -57,3 +57,21 @@ def test_exposure_requires_certification_and_matching_year():
     assert replace(stats, verified=False).rates(
         length_km=2, aadt=20_000, measurement_year=2020
     ) == (None, None)
+
+
+def test_combine_sums_only_reliable_years():
+    from backend.crash_contour.domain.models import average_color, combine
+
+    stats = [
+        AnnualStats("one", 2020, 4, 6, True),
+        AnnualStats("one", 2021, 0, 0, False),
+        AnnualStats("one", 2022, 1, 0, False),
+        AnnualStats("two", 2020, 0, 0, False),
+    ]
+    one, two = combine(stats)
+    assert (one.years_counted, one.crashes, one.collisions, one.total) == (2, 5, 6, 11)
+    assert one.verified
+    assert (two.years_counted, two.total, two.verified) == (0, 0, False)
+    # 5 crashes over 2 years average 2.5, which rounds up into the 3-5 band.
+    assert average_color("crash", 5, 2) == "#f7b733"
+    assert average_color("crash", 0, 0) == "#51586c"

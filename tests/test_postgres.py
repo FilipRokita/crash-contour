@@ -47,5 +47,8 @@ def test_atomic_publish_api_and_retention(repository):
         rows = client.get(f"/api/datasets/{third.id}/years/2021")
         assert rows.status_code == 200
         assert any(row["crash_rate"] is not None for row in rows.json()["statistics"])
+        summary = client.get(f"/api/datasets/{third.id}/summary")
+        assert summary.status_code == 200
+        assert summary.json()["years"] == list(third.years)
         assert client.get("/api/datasets/invalid/years/2021").status_code == 422
         assert client.get(f"/api/datasets/{third.id}/years/2000").status_code == 404

@@ -143,6 +143,46 @@
           }
         }
       }
+    },
+    "/api/datasets/{dataset}/summary": {
+      "get": {
+        "summary": "Summary",
+        "operationId": "summary_api_datasets__dataset__summary_get",
+        "parameters": [
+          {
+            "name": "dataset",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$",
+              "title": "Dataset"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PeriodSummary"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -175,6 +215,17 @@
             ],
             "title": "Collisions"
           },
+          "total": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Total"
+          },
           "verified": {
             "type": "boolean",
             "title": "Verified"
@@ -186,6 +237,10 @@
           "collision_color": {
             "type": "string",
             "title": "Collision Color"
+          },
+          "total_color": {
+            "type": "string",
+            "title": "Total Color"
           },
           "crash_rate": {
             "anyOf": [
@@ -208,6 +263,17 @@
               }
             ],
             "title": "Collision Rate"
+          },
+          "years_counted": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Years Counted"
           }
         },
         "type": "object",
@@ -215,9 +281,11 @@
           "segment_id",
           "crashes",
           "collisions",
+          "total",
           "verified",
           "crash_color",
           "collision_color",
+          "total_color",
           "crash_rate",
           "collision_rate"
         ],
@@ -248,14 +316,6 @@
           "statistics"
         ],
         "title": "ComparisonYear"
-      },
-      "EventKind": {
-        "type": "string",
-        "enum": [
-          "crash",
-          "collision"
-        ],
-        "title": "EventKind"
       },
       "Feature": {
         "properties": {
@@ -416,9 +476,6 @@
               },
               "type": "array"
             },
-            "propertyNames": {
-              "$ref": "#/components/schemas/EventKind"
-            },
             "type": "object",
             "title": "Legends"
           }
@@ -468,6 +525,35 @@
           "coordinates"
         ],
         "title": "MultiLineGeometry"
+      },
+      "PeriodSummary": {
+        "properties": {
+          "dataset": {
+            "type": "string",
+            "title": "Dataset"
+          },
+          "years": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "title": "Years"
+          },
+          "statistics": {
+            "items": {
+              "$ref": "#/components/schemas/AnnualResult"
+            },
+            "type": "array",
+            "title": "Statistics"
+          }
+        },
+        "type": "object",
+        "required": [
+          "dataset",
+          "years",
+          "statistics"
+        ],
+        "title": "PeriodSummary"
       },
       "SegmentProperties": {
         "properties": {

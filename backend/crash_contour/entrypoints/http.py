@@ -8,7 +8,16 @@ from sqlalchemy.exc import SQLAlchemyError
 from starlette.middleware.gzip import GZipMiddleware
 
 from ..application.ports import DatasetReader
-from ..domain.models import BANDS, AnnualStats, EventKind, band_color
+from ..domain.models import (
+    ALL,
+    BANDS,
+    AnnualStats,
+    EventKind,
+    PeriodStats,
+    average_color,
+    band_color,
+    combine,
+)
 from ..infrastructure.postgres import PostgresDatasets, engine_for
 from .settings import Settings
 
@@ -33,7 +42,7 @@ class Manifest(BaseModel):
     traffic_edition: str
     demo: bool
     segment_count: int
-    legends: dict[EventKind, list[LegendBand]]
+    legends: dict[str, list[LegendBand]]
 
 
 class SegmentProperties(BaseModel):
@@ -74,16 +83,26 @@ class AnnualResult(BaseModel):
     # None means no reliable count: an unverified segment-year with no assigned events.
     crashes: int | None
     collisions: int | None
+    total: int | None
     verified: bool
     crash_color: str
     collision_color: str
+    total_color: str
     crash_rate: float | None
     collision_rate: float | None
+    # Set for multi-year totals: how many reliable years were summed.
+    years_counted: int | None = None
 
 
 class ComparisonYear(BaseModel):
     dataset: str
     year: int
+    statistics: list[AnnualResult]
+
+
+class PeriodSummary(BaseModel):
+    dataset: str
+    years: list[int]
     statistics: list[AnnualResult]
 
 
@@ -104,6 +123,7 @@ def _annual_result(row: dict) -> AnnualResult:
     )
     crashes = _reliable(stats.crashes, stats.verified)
     collisions = _reliable(stats.collisions, stats.verified)
+    total = _reliable(stats.crashes + stats.collisions, stats.verified)
     return AnnualResult(
         segment_id=stats.segment_id,
         crashes=crashes,
@@ -113,6 +133,28 @@ def _annual_result(row: dict) -> AnnualResult:
         collision_rate=collision_rate,
         crash_color=band_color(EventKind.CRASH, crashes),
         collision_color=band_color(EventKind.COLLISION, collisions),
+        total=total,
+        total_color=band_color(ALL, total),
+    )
+
+
+def _period_result(period: PeriodStats) -> AnnualResult:
+    years = period.years_counted
+    crashes, collisions, total = (
+        (period.crashes, period.collisions, period.total) if years else (None, None, None)
+    )
+    return AnnualResult(
+        segment_id=period.segment_id,
+        crashes=crashes,
+        collisions=collisions,
+        total=total,
+        verified=period.verified,
+        crash_color=average_color(EventKind.CRASH, period.crashes, years),
+        collision_color=average_color(EventKind.COLLISION, period.collisions, years),
+        total_color=average_color(ALL, period.total, years),
+        crash_rate=None,
+        collision_rate=None,
+        years_counted=years,
     )
 
 
@@ -169,6 +211,19 @@ def create_app(reader: DatasetReader | None = None) -> FastAPI:
         response.headers["Cache-Control"] = "public, max-age=3600, immutable"
         return ComparisonYear(
             dataset=dataset, year=year, statistics=[_annual_result(row) for row in statistics]
+        )
+
+    @app.get("/api/datasets/{dataset}/summary")
+    def summary(dataset: SnapshotId, response: Response) -> PeriodSummary:
+        rows = repository().all_years(dataset)
+        if rows is None:
+            raise HTTPException(404, "Dataset not found")
+        response.headers["Cache-Control"] = "public, max-age=3600, immutable"
+        stats = [AnnualStats(**row) for row in rows]
+        return PeriodSummary(
+            dataset=dataset,
+            years=sorted({item.year for item in stats}),
+            statistics=[_period_result(period) for period in combine(stats)],
         )
 
     return app

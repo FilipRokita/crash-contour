@@ -178,6 +178,28 @@ class PostgresDatasets:
                 )
             return result
 
+    def all_years(self, snapshot_id: str) -> list[dict] | None:
+        with self.engine.connect() as conn:
+            if not conn.scalar(sa.select(datasets.c.id).where(datasets.c.id == snapshot_id)):
+                return None
+            statement = (
+                sa.select(annual)
+                .where(annual.c.dataset_id == snapshot_id)
+                .order_by(annual.c.segment_id, annual.c.year)
+            )
+            return [
+                asdict(
+                    AnnualStats(
+                        row["segment_id"],
+                        row["year"],
+                        row["crashes"],
+                        row["collisions"],
+                        row["verified"],
+                    )
+                )
+                for row in conn.execute(statement).mappings()
+            ]
+
     def publish(self, snapshot: Snapshot) -> bool:
         with self.engine.begin() as conn:
             lock_dataset_writes(conn)

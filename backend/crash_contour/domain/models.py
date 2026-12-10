@@ -1,6 +1,8 @@
 from calendar import isleap
+from collections.abc import Iterable
 from dataclasses import dataclass
 from enum import StrEnum
+from math import ceil
 
 
 class EventKind(StrEnum):
@@ -56,6 +58,10 @@ class AnnualStats:
     collisions: int
     verified: bool = False
 
+    @property
+    def reliable(self) -> bool:
+        return self.verified or self.crashes + self.collisions > 0
+
     def rates(
         self, *, length_km: float, aadt: int | None, measurement_year: int | None
     ) -> tuple[float | None, float | None]:
@@ -66,8 +72,41 @@ class AnnualStats:
         return self.crashes * 100_000_000 / exposure, self.collisions * 100_000_000 / exposure
 
 
+@dataclass(frozen=True, slots=True)
+class PeriodStats:
+    """Totals over the reliable years of one segment."""
+
+    segment_id: str
+    years_counted: int
+    crashes: int
+    collisions: int
+    verified: bool
+
+    @property
+    def total(self) -> int:
+        return self.crashes + self.collisions
+
+
+def combine(stats: Iterable[AnnualStats]) -> list[PeriodStats]:
+    """Sum each segment over its reliable years; unreliable years are left out."""
+    result: dict[str, PeriodStats] = {}
+    for item in stats:
+        current = result.get(item.segment_id) or PeriodStats(item.segment_id, 0, 0, 0, False)
+        counted = item.reliable
+        result[item.segment_id] = PeriodStats(
+            item.segment_id,
+            current.years_counted + counted,
+            current.crashes + (item.crashes if counted else 0),
+            current.collisions + (item.collisions if counted else 0),
+            current.verified or item.verified,
+        )
+    return list(result.values())
+
+
+ALL = "all"
+
 # Shared fixed thresholds keep the same color meaningful across years.
-BANDS = {
+BANDS: dict[str, list[tuple[int | None, str, str]]] = {
     EventKind.CRASH: [
         (0, "0", "#6c78a0"),
         (2, "1–2", "#f4e285"),
@@ -82,10 +121,23 @@ BANDS = {
         (49, "25–49", "#f2762e"),
         (None, "50+", "#e03a52"),
     ],
+    # Crash and collision thresholds added together.
+    ALL: [
+        (0, "0", "#6c78a0"),
+        (11, "1–11", "#f4e285"),
+        (29, "12–29", "#f7b733"),
+        (59, "30–59", "#f2762e"),
+        (None, "60+", "#e03a52"),
+    ],
 }
 
 
-def band_color(kind: EventKind, count: int | None) -> str:
+def band_color(kind: str, count: int | None) -> str:
     if count is None:
         return "#51586c"
     return next(color for upper, _, color in BANDS[kind] if upper is None or count <= upper)
+
+
+def average_color(kind: str, total: int, years: int) -> str:
+    """Color a multi-year total by its yearly average so the bands keep their meaning."""
+    return band_color(kind, ceil(total / years) if years else None)
