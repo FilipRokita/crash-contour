@@ -5,20 +5,20 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/Python_3.13-171623?logo=python&amp;logoColor=b4a2ff" alt="Python 3.13">
-  <img src="https://img.shields.io/badge/FastAPI-171623?logo=fastapi&amp;logoColor=b4a2ff" alt="FastAPI">
-  <img src="https://img.shields.io/badge/PostgreSQL_17-171623?logo=postgresql&amp;logoColor=b4a2ff" alt="PostgreSQL 17">
-  <img src="https://img.shields.io/badge/SQLAlchemy-171623?logo=sqlalchemy&amp;logoColor=b4a2ff" alt="SQLAlchemy">
-  <img src="https://img.shields.io/badge/Next.js_16-171623?logo=nextdotjs&amp;logoColor=white" alt="Next.js 16">
-  <img src="https://img.shields.io/badge/React_19-171623?logo=react&amp;logoColor=b4a2ff" alt="React 19">
-  <img src="https://img.shields.io/badge/TypeScript-171623?logo=typescript&amp;logoColor=b4a2ff" alt="TypeScript">
-  <img src="https://img.shields.io/badge/Tailwind_CSS-171623?logo=tailwindcss&amp;logoColor=b4a2ff" alt="Tailwind CSS">
+  <img src="https://img.shields.io/badge/Python_3.13-161a21?logo=python&amp;logoColor=3dd6c6" alt="Python 3.13">
+  <img src="https://img.shields.io/badge/FastAPI-161a21?logo=fastapi&amp;logoColor=3dd6c6" alt="FastAPI">
+  <img src="https://img.shields.io/badge/PostgreSQL_17-161a21?logo=postgresql&amp;logoColor=3dd6c6" alt="PostgreSQL 17">
+  <img src="https://img.shields.io/badge/SQLAlchemy-161a21?logo=sqlalchemy&amp;logoColor=3dd6c6" alt="SQLAlchemy">
+  <img src="https://img.shields.io/badge/Next.js_16-161a21?logo=nextdotjs&amp;logoColor=white" alt="Next.js 16">
+  <img src="https://img.shields.io/badge/React_19-161a21?logo=react&amp;logoColor=3dd6c6" alt="React 19">
+  <img src="https://img.shields.io/badge/TypeScript-161a21?logo=typescript&amp;logoColor=3dd6c6" alt="TypeScript">
+  <img src="https://img.shields.io/badge/Tailwind_CSS-161a21?logo=tailwindcss&amp;logoColor=3dd6c6" alt="Tailwind CSS">
 </p>
 
 ---
 
 <p align="center">
-  <img src="https://img.shields.io/badge/Live_demo-Coming_soon-171623?style=for-the-badge" alt="Live demo coming soon">
+  <img src="https://img.shields.io/badge/Live_demo-Coming_soon-161a21?style=for-the-badge" alt="Live demo coming soon">
   <br>
   <em>The public deployment is a demo and may be taken offline at any time.</em>
 </p>

@@ -116,7 +116,7 @@ export function RoadMap({
         source: SOURCE,
         filter: ["==", ["get", "selected"], true],
         layout: { "line-join": "round", "line-cap": "round" },
-        paint: { "line-color": "#e8dcff", "line-width": 5 },
+        paint: { "line-color": "#e0fffb", "line-width": 5 },
       });
       instance.addLayer({
         id: "road-hit",

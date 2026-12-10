@@ -2,13 +2,13 @@
 
 :root {
   color-scheme: dark;
-  --background: #0c0c13;
-  --panel: #12121b;
-  --card: #181822;
-  --stroke: #262635;
-  --text: #f5f3fb;
-  --muted: #a4a3b8;
-  --accent: #b4a2ff;
+  --background: #0c0f13;
+  --panel: #12161b;
+  --card: #181c22;
+  --stroke: #262c35;
+  --text: #f3f6fb;
+  --muted: #a3acb8;
+  --accent: #3dd6c6;
 }
 
 * {
@@ -56,7 +56,7 @@ select,
   align-items: center;
   gap: 14px;
   border-bottom: 1px solid var(--stroke);
-  background: #101018;
+  background: #101318;
 }
 .brand {
   display: inline-flex;
@@ -73,13 +73,13 @@ select,
   height: 34px;
   display: grid;
   place-items: center;
-  color: #171025;
-  background: #b5a1ff;
-  border: 1px solid #cbbcff;
+  color: #04201d;
+  background: #3dd6c6;
+  border: 1px solid #7ae8dc;
   border-radius: 11px;
 }
 .brand-accent {
-  color: #e7ddff;
+  color: #e2faf8;
 }
 .nav-links {
   display: flex;
@@ -100,7 +100,7 @@ select,
 }
 .nav-links a[aria-current] {
   color: var(--text);
-  background: #222133;
+  background: #212933;
 }
 .nav-links a:hover,
 .contact:hover {
@@ -153,7 +153,7 @@ select,
   display: flex;
   justify-content: space-between;
   align-items: center;
-  color: #e3e1f1;
+  color: #e1e8f1;
   font-size: 13px;
   font-weight: 650;
 }
@@ -168,9 +168,9 @@ select,
 }
 .select-field select,
 .road-search {
-  background: #181822;
+  background: #181c22;
   border-radius: 8px;
-  border: 1px solid #2c2b3b;
+  border: 1px solid #2b323b;
   color: var(--text);
   width: 100%;
   min-height: 40px;
@@ -190,7 +190,7 @@ select,
 .event-toggle {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  background: #0e0e17;
+  background: #0e1217;
   padding: 4px;
   border: 1px solid var(--stroke);
   border-radius: 8px;
@@ -204,16 +204,16 @@ select,
   font-weight: 650;
 }
 .event-toggle button[aria-pressed="true"] {
-  background: #262039;
-  border-color: #3b3157;
-  color: #e5dbff;
+  background: #203937;
+  border-color: #315754;
+  color: #e0faf8;
 }
 .road-search {
   display: flex;
   align-items: center;
   gap: 9px;
   padding: 0 10px;
-  color: #b1aec5;
+  color: #aeb8c5;
 }
 .road-search input {
   min-width: 0;
@@ -225,7 +225,7 @@ select,
   min-height: 39px;
 }
 .road-search input::placeholder {
-  color: #9a99ae;
+  color: #99a2ae;
 }
 .road-search:focus-within {
   outline: 2px solid var(--accent);
@@ -253,21 +253,21 @@ select,
   font-weight: 650;
   text-transform: uppercase;
   letter-spacing: 0.045em;
-  color: #cfcee0;
+  color: #ced6e0;
 }
 .list-heading b {
-  color: #b3a1ee;
+  color: #a1eee8;
   margin-left: 6px;
   font-variant-numeric: tabular-nums;
 }
 .list-heading button:hover,
 .list-heading button[aria-pressed="true"] {
-  background: #2a2341;
-  color: #e5d8fe;
+  background: #23413f;
+  color: #ddf9f7;
 }
 .segment-list {
   overflow: auto;
-  scrollbar-color: #3f3b54 transparent;
+  scrollbar-color: #3b4554 transparent;
   flex: 1 1 auto;
   padding: 5px 10px 8px;
   min-height: 85px;
@@ -288,20 +288,20 @@ select,
   text-align: left;
 }
 .segment:hover {
-  background: #201e2d;
+  background: #1e242d;
 }
 .segment[aria-pressed="true"] {
-  background: #262038;
-  border-color: #3d3255;
+  background: #203836;
+  border-color: #325552;
 }
 .road-badge {
   min-width: 32px;
   width: fit-content;
   padding: 4px 6px;
-  border: 1px solid #473a63;
+  border: 1px solid #3a6360;
   border-radius: 5px;
-  background: #28203a;
-  color: #ded0ff;
+  background: #203a38;
+  color: #d7f8f5;
   text-align: center;
   font-size: 11px;
   font-weight: 750;
@@ -313,11 +313,11 @@ select,
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
-  color: #e0dfed;
+  color: #dfe5ed;
   font-size: 12px;
 }
 .segment-value {
-  color: #e2d8ff;
+  color: #def9f7;
   font-variant-numeric: tabular-nums;
   font-size: 12px;
 }
@@ -325,7 +325,7 @@ select,
   display: block;
   width: 100%;
   min-height: 39px;
-  background: #181824;
+  background: #181d24;
   color: var(--accent);
   border: 1px solid var(--stroke);
   border-radius: 7px;
@@ -364,8 +364,8 @@ select,
   isolation: isolate;
   min-height: 520px;
   overflow: hidden;
-  background-color: #171a25;
-  background-image: radial-gradient(ellipse at center, #29263b, #151722 72%);
+  background-color: #171d25;
+  background-image: radial-gradient(ellipse at center, #262f3b, #151a22 72%);
 }
 .map-canvas {
   position: absolute;
@@ -377,10 +377,10 @@ select,
 .map-controls,
 .map-message {
   position: absolute;
-  background: #161621;
-  border: 1px solid #303044;
+  background: #161b21;
+  border: 1px solid #303844;
   border-radius: 11px;
-  box-shadow: 0 7px 20px #08081169;
+  box-shadow: 0 7px 20px #080c1169;
   z-index: 1;
 }
 .map-label {
@@ -390,15 +390,15 @@ select,
   align-items: center;
   gap: 7px;
   padding: 8px 10px;
-  color: #e8e6f3;
+  color: #e6ebf3;
   font-size: 12px;
 }
 .map-label svg {
   color: var(--accent);
 }
 .demo-label {
-  color: #dacdf9;
-  border-left: 1px solid #3d3652;
+  color: #cff7f3;
+  border-left: 1px solid #364252;
   padding-left: 7px;
 }
 .map-controls {
@@ -413,12 +413,12 @@ select,
   display: grid;
   place-items: center;
   background: transparent;
-  color: #edebf7;
+  color: #ebf0f7;
   border: 0;
   border-radius: 6px;
 }
 .map-controls button:hover {
-  background: #33304a;
+  background: #303b4a;
 }
 .map-message {
   top: 50%;
@@ -436,7 +436,7 @@ select,
   display: flex;
   align-items: center;
   gap: 7px;
-  color: #f1effb;
+  color: #eff4fb;
   font-size: 12px;
   font-weight: 650;
 }
@@ -455,7 +455,7 @@ select,
   align-items: center;
   gap: 4px;
   font-size: 11px;
-  color: #d6d3e5;
+  color: #d3dbe5;
   white-space: nowrap;
 }
 .legend i {
@@ -466,7 +466,7 @@ select,
   background: #51586c;
 }
 .legend-missing {
-  color: #b7b5ca;
+  color: #b5beca;
 }
 .detail {
   top: 18px;
@@ -494,7 +494,7 @@ select,
   min-height: 30px;
   border: 0;
   border-radius: 7px;
-  background: #252436;
+  background: #242b36;
 }
 .detail h2 {
   margin: 11px 0 4px;
@@ -525,7 +525,7 @@ select,
   font-size: 12px;
 }
 .detail-stats strong {
-  color: #e6d9ff;
+  color: #dff9f7;
   font-size: 22px;
   font-variant-numeric: tabular-nums;
 }
@@ -534,7 +534,7 @@ select,
   align-items: center;
   gap: 6px;
   margin: 12px 0 1px;
-  color: #c1b9db;
+  color: #b9dbd8;
   font-size: 11px;
 }
 .traffic strong {
@@ -574,7 +574,7 @@ select,
   letter-spacing: -0.025em;
 }
 .methodology section p {
-  color: #c9c6d8;
+  color: #c6ced8;
   margin: 0 0 8px;
   line-height: 1.65;
 }
