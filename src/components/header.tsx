@@ -1,16 +1,18 @@
 import { ArrowUpRight, Map as MapIcon, BookOpen } from "lucide-react";
 import Link from "next/link";
+import { AUTHOR_NAME, AUTHOR_URL } from "@/lib/site";
 
 export function Header({
-  email,
   methodology = false,
+  floating = false,
 }: {
-  email?: string;
   methodology?: boolean;
+  /** Floats over the map as separate cards instead of a full-width bar. */
+  floating?: boolean;
 }) {
   return (
-    <header className="topbar">
-      <Link href="/" className="brand" aria-label="Crash Contour home">
+    <header className={floating ? "topbar floating" : "topbar"}>
+      <Link href="/" className="brand glass" aria-label="Crash Contour home">
         <span className="brand-mark">
           <svg width="28" height="28" viewBox="0 0 48 48" aria-hidden="true">
             <g transform="translate(1.8 0)" fill="none">
@@ -29,26 +31,29 @@ export function Header({
             </g>
           </svg>
         </span>
-        <span>
+        <span className="brand-name">
           Crash<span className="brand-accent"> Contour</span>
         </span>
       </Link>
-      <nav aria-label="Main navigation" className="nav-links">
+      <nav aria-label="Main navigation" className="nav-links glass">
         <Link href="/" aria-current={methodology ? undefined : "page"}>
-          <MapIcon size={15} /> <span>Explore</span>
+          <MapIcon size={16} /> <span>Explore</span>
         </Link>
         <Link
           href="/methodology"
           aria-current={methodology ? "page" : undefined}
         >
-          <BookOpen size={15} /> <span>Methodology</span>
+          <BookOpen size={16} /> <span>Methodology</span>
         </Link>
       </nav>
-      {email && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) && (
-        <a href={"mailto:" + email} className="contact" aria-label="Contact">
-          <span>Contact</span> <ArrowUpRight size={14} />
-        </a>
-      )}
+      <a
+        href={AUTHOR_URL}
+        className="author glass"
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        Built by <b>{AUTHOR_NAME}</b> <ArrowUpRight size={14} />
+      </a>
     </header>
   );
 }

@@ -7,9 +7,11 @@ export const metadata: Metadata = { title: "Methodology · Crash Contour" };
 export const dynamic = "force-dynamic";
 
 export default function Methodology() {
+  const email = process.env.CONTACT_EMAIL ?? "";
+  const contact = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ? email : "";
   return (
     <>
-      <Header methodology email={process.env.CONTACT_EMAIL} />
+      <Header methodology />
       <main className="methodology">
         <Link className="back-link" href="/">
           <ArrowLeft size={16} /> Back to the map
@@ -52,7 +54,8 @@ export default function Methodology() {
             leaves the others out, so a segment may be counted over fewer years
             than the dataset covers. Its color follows the yearly average, which
             keeps the same bands as a single year. The All events view adds
-            crashes and collisions and uses its own bands.
+            crashes and collisions and uses its own bands, tuned to the spread
+            of the data.
           </p>
         </section>
         <section>
@@ -81,6 +84,12 @@ export default function Methodology() {
             GDDKiA survey data <ArrowUpRight size={15} />
           </a>
         </section>
+        {contact && (
+          <p className="library-notices">
+            Questions or corrections:{" "}
+            <a href={"mailto:" + contact}>{contact}</a>
+          </p>
+        )}
         <p className="library-notices">
           <a href="/third-party-notices.txt">Third-party software notices</a>
         </p>

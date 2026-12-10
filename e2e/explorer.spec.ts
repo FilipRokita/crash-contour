@@ -28,8 +28,10 @@ test("select and share a segment, display data coverage, and use methodology", a
     page.goto("/"),
   ]);
   await expect(page.locator(".maplibregl-canvas")).toBeVisible();
-  await expect(page.getByText("Data coverage: 2020–2024")).toBeVisible();
-  await page.getByRole("combobox", { name: "Year" }).selectOption("2021");
+  await expect(
+    page.getByRole("option", { name: "All years (2020–2024)" }),
+  ).toBeAttached();
+  await page.getByRole("combobox", { name: "Period" }).selectOption("2021");
   await page.getByRole("button", { name: "Collisions", exact: true }).click();
   await page.getByRole("textbox", { name: "Search by road number" }).fill("A4");
   const first = page
@@ -133,13 +135,13 @@ test("shows an API failure and recovers after retry", async ({ page }) => {
 
 test("opens on all years and all events", async ({ page }) => {
   await page.goto("/");
-  await expect(page.getByRole("combobox", { name: "Year" })).toHaveValue("all");
-  const kinds = page
-    .getByRole("group", { name: "Event type" })
-    .getByRole("button");
+  await expect(page.getByRole("combobox", { name: "Period" })).toHaveValue(
+    "all",
+  );
+  const kinds = page.getByRole("group", { name: "Events" }).getByRole("button");
   await expect(kinds.first()).toHaveText("All");
   await expect(kinds.first()).toHaveAttribute("aria-pressed", "true");
-  await expect(page.getByText("Assigned events, yearly average")).toBeVisible();
+  await expect(page.getByText("Events per year on a segment")).toBeVisible();
   await page.getByRole("textbox", { name: "Search by road number" }).fill("S7");
   await page
     .getByRole("button", { name: /Warsaw to Radom/ })
@@ -153,11 +155,11 @@ test("opens on all years and all events", async ({ page }) => {
 
 test("a link to one year and one kind restores that view", async ({ page }) => {
   await page.goto("/?year=2021&kind=crash");
-  await expect(page.getByRole("combobox", { name: "Year" })).toHaveValue(
+  await expect(page.getByRole("combobox", { name: "Period" })).toHaveValue(
     "2021",
   );
   await expect(
     page.getByRole("button", { name: "Crashes", exact: true }),
   ).toHaveAttribute("aria-pressed", "true");
-  await expect(page.getByText("Assigned crashes")).toBeVisible();
+  await expect(page.getByText("Crashes per year on a segment")).toBeVisible();
 });

@@ -12,6 +12,7 @@ import {
 import { LocateFixed, Minus, Plus } from "lucide-react";
 import {
   colorOf,
+  countOf,
   type AnnualResult,
   type RoadSegment,
   type View,
@@ -30,19 +31,27 @@ const POLAND_VIEW: LngLatBoundsLike = [
 ];
 const SOURCE = "surveyed-roads";
 
+/** Keep fitted roads clear of the floating panels. */
+function fitPadding(width: number) {
+  return width >= 1024
+    ? { top: 84, left: 348, right: 368, bottom: 64 }
+    : { top: 150, left: 24, right: 24, bottom: 24 };
+}
+
 export function RoadMap({
   segments,
   statistics,
   kind,
   selection,
-  road,
+  focus,
   onSelect,
 }: {
   segments: RoadSegment[];
   statistics: Map<string, AnnualResult>;
   kind: View;
   selection: string;
-  road: string;
+  /** Roads kept bright. Empty means every road is. */
+  focus: ReadonlySet<string>;
   onSelect: (id: string) => void;
 }) {
   const container = useRef<HTMLDivElement>(null);
@@ -82,8 +91,8 @@ export function RoadMap({
     }
     map.current = instance;
     instance.addControl(
-      new AttributionControl({ compact: true }),
-      "bottom-left",
+      new AttributionControl({ compact: false }),
+      "bottom-right",
     );
     instance.once("error", () => {
       if (!instance.getSource(SOURCE)) setUnavailable(true);
@@ -98,9 +107,10 @@ export function RoadMap({
         id: "road-outline",
         type: "line",
         source: SOURCE,
+        filter: ["!=", ["get", "na"], true],
         layout: { "line-join": "round", "line-cap": "round" },
         paint: {
-          "line-color": "#0b0b17",
+          "line-color": "#0a0f14",
           "line-width": ["interpolate", ["linear"], ["zoom"], 4, 2.5, 11, 8],
         },
       });
@@ -108,10 +118,25 @@ export function RoadMap({
         id: "road-color",
         type: "line",
         source: SOURCE,
+        filter: ["!=", ["get", "na"], true],
         layout: { "line-join": "round", "line-cap": "round" },
         paint: {
           "line-color": ["get", "color"],
           "line-width": ["interpolate", ["linear"], ["zoom"], 4, 1.4, 11, 5],
+          "line-opacity": ["get", "opacity"],
+        },
+      });
+      // No reliable count: a thin dashed line, so it never reads as a real zero.
+      instance.addLayer({
+        id: "road-missing",
+        type: "line",
+        source: SOURCE,
+        filter: ["==", ["get", "na"], true],
+        layout: { "line-join": "round", "line-cap": "butt" },
+        paint: {
+          "line-color": ["get", "color"],
+          "line-width": ["interpolate", ["linear"], ["zoom"], 4, 0.9, 11, 2.4],
+          "line-dasharray": [3, 2],
           "line-opacity": ["get", "opacity"],
         },
       });
@@ -156,15 +181,17 @@ export function RoadMap({
       features: segments.map((segment) => {
         const stats = statistics.get(segment.id);
         const color = colorOf(stats, kind);
+        const missing = countOf(stats, kind) === null;
         return {
           type: "Feature",
           geometry: segment.geometry,
           properties: {
             id: segment.id,
             color,
+            na: missing,
             opacity:
-              !road ||
-              segment.properties.road.startsWith(road) ||
+              !focus.size ||
+              focus.has(segment.properties.road) ||
               segment.id === selection
                 ? 1
                 : 0.18,
@@ -173,14 +200,14 @@ export function RoadMap({
         };
       }),
     });
-  }, [ready, segments, statistics, kind, selection, road]);
+  }, [ready, segments, statistics, kind, selection, focus]);
 
   useEffect(() => {
-    if (!ready || (!road && !selection)) return;
+    if (!ready || (!focus.size && !selection)) return;
     const selected = segments.find((segment) => segment.id === selection);
     const target = selected
       ? [selected]
-      : segments.filter((segment) => segment.properties.road.startsWith(road));
+      : segments.filter((segment) => focus.has(segment.properties.road));
     const bounds = new LngLatBounds();
     for (const segment of target) {
       const geometry = segment.geometry;
@@ -192,11 +219,11 @@ export function RoadMap({
     }
     if (!bounds.isEmpty())
       map.current?.fitBounds(bounds, {
-        padding: 64,
+        padding: fitPadding(container.current?.clientWidth ?? 0),
         maxZoom: 10,
         duration: 550,
       });
-  }, [ready, segments, selection, road]);
+  }, [ready, segments, selection, focus]);
 
   return (
     <>
@@ -230,7 +257,7 @@ export function RoadMap({
             aria-label="Show all of Poland"
             onClick={() =>
               map.current?.fitBounds(POLAND_VIEW, {
-                padding: 24,
+                padding: fitPadding(container.current?.clientWidth ?? 0),
                 duration: 500,
               })
             }
