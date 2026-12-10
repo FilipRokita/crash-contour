@@ -48,7 +48,9 @@ export function FilterCard({
         )}
       </label>
       <div className="field period-field">
-        <label htmlFor="period">Period</label>
+        <label htmlFor="period">
+          Period <span>{coverageLabel(data.years)}</span>
+        </label>
         <div className="select-field">
           <select
             id="period"
@@ -62,7 +64,7 @@ export function FilterCard({
               })
             }
           >
-            <option value="all">All years ({coverageLabel(data.years)})</option>
+            <option value="all">All years</option>
             {[...data.years].reverse().map((value) => (
               <option key={value}>{value}</option>
             ))}

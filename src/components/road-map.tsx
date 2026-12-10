@@ -10,6 +10,7 @@ import {
   type LngLatBoundsLike,
 } from "maplibre-gl";
 import { LocateFixed, Minus, Plus } from "lucide-react";
+import { CUSTOM_MAP_STYLE } from "@/lib/site";
 import {
   colorOf,
   countOf,
@@ -32,10 +33,10 @@ const POLAND_VIEW: LngLatBoundsLike = [
 const SOURCE = "surveyed-roads";
 
 /** Keep fitted roads clear of the floating panels. */
-function fitPadding(width: number) {
+function fitPadding(width: number, height: number) {
   return width >= 1024
     ? { top: 84, left: 348, right: 368, bottom: 64 }
-    : { top: 150, left: 24, right: 24, bottom: 24 };
+    : { top: 130, left: 24, right: 24, bottom: Math.round(height * 0.55) + 16 };
 }
 
 export function RoadMap({
@@ -90,10 +91,13 @@ export function RoadMap({
       return () => cancelAnimationFrame(frame);
     }
     map.current = instance;
-    instance.addControl(
-      new AttributionControl({ compact: false }),
-      "bottom-right",
-    );
+    // The default style's credit lives in the help sheet on a phone, so the control is left out there.
+    const phone = container.current.clientWidth < 1024;
+    if (!phone || CUSTOM_MAP_STYLE)
+      instance.addControl(
+        new AttributionControl({ compact: phone }),
+        phone ? "bottom-left" : "bottom-right",
+      );
     instance.once("error", () => {
       if (!instance.getSource(SOURCE)) setUnavailable(true);
     });
@@ -219,7 +223,10 @@ export function RoadMap({
     }
     if (!bounds.isEmpty())
       map.current?.fitBounds(bounds, {
-        padding: fitPadding(container.current?.clientWidth ?? 0),
+        padding: fitPadding(
+          container.current?.clientWidth ?? 0,
+          container.current?.clientHeight ?? 0,
+        ),
         maxZoom: 10,
         duration: 550,
       });
@@ -257,7 +264,10 @@ export function RoadMap({
             aria-label="Show all of Poland"
             onClick={() =>
               map.current?.fitBounds(POLAND_VIEW, {
-                padding: fitPadding(container.current?.clientWidth ?? 0),
+                padding: fitPadding(
+                  container.current?.clientWidth ?? 0,
+                  container.current?.clientHeight ?? 0,
+                ),
                 duration: 500,
               })
             }

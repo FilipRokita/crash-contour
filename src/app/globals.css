@@ -249,6 +249,12 @@ select,
   letter-spacing: 0.06em;
   text-transform: uppercase;
 }
+.field label span {
+  float: right;
+  letter-spacing: 0;
+  text-transform: none;
+  font-weight: 500;
+}
 .road-search,
 .select-field select {
   width: 100%;
@@ -836,6 +842,26 @@ select,
   line-height: 1.65;
 }
 
+.sheet-handle,
+.sheet-peek,
+.help-button,
+.help-sheet {
+  display: none;
+}
+.panel-body {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  flex: 1 1 auto;
+}
+.legend.inline {
+  position: static;
+  margin-top: 8px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: rgb(255 255 255 / 0.04);
+}
+
 @media (min-width: 1024px) {
   .topbar.floating {
     position: absolute;
@@ -871,38 +897,65 @@ select,
   :root {
     --panel-top: 0px;
   }
-  .topbar {
+  .explorer {
+    min-height: 0;
+    --sheet-h: 112px;
+  }
+  .explorer[data-sheet="open"] {
+    --sheet-h: 58%;
+  }
+  .topbar:not(.floating) {
     height: 56px;
     padding: 0 12px;
     grid-template-columns: 1fr auto;
     gap: 6px;
   }
-  .author,
-  .brand-name {
+  .topbar:not(.floating) .author,
+  .topbar:not(.floating) .brand-name {
     display: none;
   }
-  .nav-links {
-    gap: 3px;
-  }
-  .nav-links a {
+  .topbar:not(.floating) .nav-links a {
     padding: 8px;
   }
-  .explorer {
-    min-height: 0;
-    height: calc(100dvh - 0px);
-  }
-  .explorer > .topbar {
-    position: relative;
+  .topbar.floating {
+    position: absolute;
     z-index: 3;
-    background: var(--surface-solid);
+    left: 12px;
+    top: 12px;
+    height: auto;
+    padding: 0;
+    border: 0;
+    background: none;
+    display: block;
   }
-  .map-panel {
-    top: 56px;
+  .topbar.floating .nav-links,
+  .topbar.floating .author,
+  .topbar.floating .brand-name {
+    display: none;
+  }
+  .topbar.floating .brand {
+    width: 48px;
+    height: 48px;
+    padding: 0;
+    justify-content: center;
+    border-radius: 15px;
+  }
+  .help-button {
+    position: absolute;
+    z-index: 3;
+    right: 12px;
+    top: 12px;
+    width: 48px;
+    height: 48px;
+    border-radius: 15px;
+    display: grid;
+    place-items: center;
+    color: var(--text-soft);
   }
   .filter-card {
     left: 12px;
     right: 12px;
-    top: 68px;
+    top: 12px;
     width: auto;
     padding: 0;
     gap: 8px;
@@ -910,24 +963,27 @@ select,
     grid-template-columns: 128px minmax(0, 1fr);
     background: none;
     border: 0;
+    border-radius: 0;
     box-shadow: none;
     backdrop-filter: none;
   }
   .filter-card .road-search {
     grid-column: 1 / -1;
-    background: var(--surface);
+    margin-inline: 58px;
     min-height: 48px;
+    border-radius: 15px;
+    background: var(--surface);
+    border-color: var(--line);
   }
   .filter-card .field label,
   .filter-card .field-label,
   .filter-card .totals {
     display: none;
   }
-  .filter-card .select-field select {
-    background: var(--surface);
-  }
+  .filter-card .select-field select,
   .filter-card .event-toggle {
     background: var(--surface);
+    border-color: var(--line);
   }
   .filter-card .event-toggle button {
     min-height: 38px;
@@ -942,17 +998,148 @@ select,
     bottom: 0;
     top: auto;
     width: auto;
-    max-height: 45%;
+    max-height: none;
+    height: var(--sheet-h);
+    padding: 0 12px 12px;
     border-radius: 24px 24px 0 0;
-    padding-top: 18px;
   }
-  .legend {
-    left: 12px;
-    right: 12px;
-    bottom: calc(45% + 12px);
-    border-radius: 12px;
+  .sheet-handle {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 100%;
+    height: 36px;
+    border: 0;
+    background: none;
+    touch-action: none;
+  }
+  .sheet-handle span {
+    width: 40px;
+    height: 5px;
+    border-radius: 3px;
+    background: rgb(255 255 255 / 0.28);
+  }
+  .sheet-peek {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 12px;
+    padding: 2px 6px 0;
+  }
+  .sheet-peek strong {
+    display: block;
+    font-size: 28px;
+    line-height: 1;
+    font-weight: 750;
+    letter-spacing: -0.03em;
+    font-variant-numeric: tabular-nums;
+  }
+  .sheet-peek span {
+    display: block;
+    margin-top: 6px;
+    color: var(--muted);
+    font-size: 12.5px;
+  }
+  .sheet-peek button {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 44px;
+    padding: 0 4px 0 12px;
+    border: 0;
+    background: none;
+    color: var(--accent);
+    font-size: 13px;
+    font-weight: 600;
+  }
+  .panel[data-snap="peek"] .panel-body {
+    display: none;
+  }
+  .legend:not(.inline) {
+    display: none;
   }
   .map-controls {
+    right: 12px;
+    bottom: calc(var(--sheet-h) + 12px);
+    padding: 0;
+  }
+  .map-controls button:not(:last-child) {
     display: none;
+  }
+  .maplibregl-ctrl-bottom-left {
+    bottom: calc(var(--sheet-h) + 8px);
+  }
+  .help-sheet {
+    position: absolute;
+    z-index: 5;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    max-height: calc(100% - 96px);
+    overflow: auto;
+    display: grid;
+    gap: 14px;
+    padding: 14px 16px 22px;
+    border-radius: 24px 24px 0 0;
+    background: rgb(12 18 24);
+    border-top: 1px solid var(--line);
+    box-shadow: var(--shadow);
+  }
+  .help-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .help-heading h2 {
+    margin: 0;
+    font-size: 17px;
+  }
+  .help-heading button {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    margin-right: -10px;
+    border: 0;
+    background: none;
+    color: var(--muted);
+  }
+  .help-sheet h3 {
+    margin: 0;
+    font-size: 14px;
+    font-weight: 650;
+  }
+  .help-sheet p {
+    margin: 3px 0 0;
+    color: #b6c6ca;
+    font-size: 13px;
+    line-height: 1.45;
+  }
+  .help-link {
+    display: grid;
+    place-items: center;
+    height: 44px;
+    border-radius: 12px;
+    background: rgb(61 214 198 / 0.1);
+    color: var(--accent);
+    font-weight: 650;
+  }
+  .help-sheet .help-credits {
+    margin: 0;
+    padding-top: 12px;
+    border-top: 1px solid var(--line);
+    color: var(--muted);
+    font-size: 11.5px;
+    line-height: 1.5;
+  }
+  .help-credits a {
+    color: var(--text-soft);
+    font-weight: 600;
+  }
+}
+
+@media (max-width: 1023px) and (prefers-reduced-motion: no-preference) {
+  .panel {
+    transition: height 0.25s ease;
   }
 }

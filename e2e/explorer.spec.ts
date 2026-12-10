@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 
 const style = {
   version: 8,
@@ -12,6 +12,12 @@ const style = {
   ],
 };
 
+/** On a phone the results sheet starts as a peek, so open it before reading the ranking. */
+async function openResults(page: Page, isMobile: boolean) {
+  if (isMobile)
+    await page.getByRole("button", { name: "Expand results" }).click();
+}
+
 test.beforeEach(async ({ page }) => {
   await page.route("https://tiles.openfreemap.org/styles/*", (route) =>
     route.fulfill({ json: style }),
@@ -20,6 +26,7 @@ test.beforeEach(async ({ page }) => {
 
 test("select and share a segment, display data coverage, and use methodology", async ({
   page,
+  isMobile,
 }) => {
   await Promise.all([
     page.waitForEvent("worker", (worker) =>
@@ -29,7 +36,7 @@ test("select and share a segment, display data coverage, and use methodology", a
   ]);
   await expect(page.locator(".maplibregl-canvas")).toBeVisible();
   await expect(
-    page.getByRole("option", { name: "All years (2020–2024)" }),
+    page.getByRole("option", { name: "All years", exact: true }),
   ).toBeAttached();
   await page.getByRole("combobox", { name: "Period" }).selectOption("2021");
   await page.getByRole("button", { name: "Collisions", exact: true }).click();
@@ -50,13 +57,21 @@ test("select and share a segment, display data coverage, and use methodology", a
   await expect(
     page.getByRole("region", { name: "Selected segment" }),
   ).toBeVisible();
-  await page.getByRole("link", { name: "Methodology", exact: true }).click();
+  if (isMobile) {
+    await page.getByRole("button", { name: "About the map" }).click();
+    await page.getByRole("link", { name: "Full methodology" }).click();
+  } else {
+    await page.getByRole("link", { name: "Methodology", exact: true }).click();
+  }
   await expect(
     page.getByRole("heading", { name: "Methodology" }),
   ).toBeVisible();
 });
 
-test("select a segment by clicking it on the map", async ({ page }) => {
+test("select a segment by clicking it on the map", async ({
+  page,
+  isMobile,
+}) => {
   await page.goto("/");
   await page
     .getByRole("textbox", { name: "Search by road number" })
@@ -65,7 +80,8 @@ test("select a segment by clicking it on the map", async ({ page }) => {
   await page.waitForTimeout(1000);
   const canvas = page.locator(".maplibregl-canvas");
   const box = (await canvas.boundingBox())!;
-  const y = box.y + box.height / 2;
+  // On a phone the sheet covers the lower part of the map.
+  const y = box.y + (isMobile ? 240 : box.height / 2);
   let hit = 0;
   for (let x = box.x + 4; x < box.x + box.width && !hit; x += 6) {
     await page.mouse.move(x, y);
@@ -133,7 +149,7 @@ test("shows an API failure and recovers after retry", async ({ page }) => {
   ).toBeVisible();
 });
 
-test("opens on all years and all events", async ({ page }) => {
+test("opens on all years and all events", async ({ page, isMobile }) => {
   await page.goto("/");
   await expect(page.getByRole("combobox", { name: "Period" })).toHaveValue(
     "all",
@@ -141,7 +157,8 @@ test("opens on all years and all events", async ({ page }) => {
   const kinds = page.getByRole("group", { name: "Events" }).getByRole("button");
   await expect(kinds.first()).toHaveText("All");
   await expect(kinds.first()).toHaveAttribute("aria-pressed", "true");
-  await expect(page.getByText("Events per year on a segment")).toBeVisible();
+  if (!isMobile)
+    await expect(page.getByText("Events per year on a segment")).toBeVisible();
   await page.getByRole("textbox", { name: "Search by road number" }).fill("S7");
   await page
     .getByRole("button", { name: /Warsaw to Radom/ })
@@ -153,7 +170,10 @@ test("opens on all years and all events", async ({ page }) => {
   await expect(page).not.toHaveURL(/year=|kind=/);
 });
 
-test("a link to one year and one kind restores that view", async ({ page }) => {
+test("a link to one year and one kind restores that view", async ({
+  page,
+  isMobile,
+}) => {
   await page.goto("/?year=2021&kind=crash");
   await expect(page.getByRole("combobox", { name: "Period" })).toHaveValue(
     "2021",
@@ -161,13 +181,16 @@ test("a link to one year and one kind restores that view", async ({ page }) => {
   await expect(
     page.getByRole("button", { name: "Crashes", exact: true }),
   ).toHaveAttribute("aria-pressed", "true");
-  await expect(page.getByText("Crashes per year on a segment")).toBeVisible();
+  if (!isMobile)
+    await expect(page.getByText("Crashes per year on a segment")).toBeVisible();
 });
 
 test("the ranking opens a road, then a segment, and Back climbs one level", async ({
   page,
+  isMobile,
 }) => {
   await page.goto("/");
+  await openResults(page, isMobile);
   const panel = page.getByRole("complementary", {
     name: "Ranking and segment",
   });
@@ -203,8 +226,9 @@ test("the ranking opens a road, then a segment, and Back climbs one level", asyn
   ).toBeVisible();
 });
 
-test("the ranking switches to events per km", async ({ page }) => {
+test("the ranking switches to events per km", async ({ page, isMobile }) => {
   await page.goto("/");
+  await openResults(page, isMobile);
   const panel = page.getByRole("complementary", {
     name: "Ranking and segment",
   });
@@ -313,4 +337,110 @@ test("a failed history request leaves the card usable", async ({ page }) => {
     card.getByText("Could not load the yearly values."),
   ).toBeVisible();
   await expect(card.getByRole("heading", { level: 2 })).toBeVisible();
+});
+
+test.describe("phone layout", () => {
+  test.skip(({ isMobile }) => !isMobile, "phone only");
+
+  test("the sheet starts as a peek and opens with the Ranking button", async ({
+    page,
+  }) => {
+    await page.goto("/");
+    const handle = page.getByRole("button", { name: "Expand results" });
+    await expect(handle).toHaveAttribute("aria-expanded", "false");
+    await expect(
+      page.getByRole("heading", { name: "Road ranking" }),
+    ).toBeHidden();
+    await page.getByRole("button", { name: /^Ranking/ }).click();
+    await expect(
+      page.getByRole("button", { name: "Collapse results" }),
+    ).toHaveAttribute("aria-expanded", "true");
+    await expect(
+      page.getByRole("heading", { name: "Road ranking" }),
+    ).toBeVisible();
+    await page.getByRole("button", { name: "Collapse results" }).click();
+    await expect(
+      page.getByRole("heading", { name: "Road ranking" }),
+    ).toBeHidden();
+  });
+
+  test("choosing a road by search opens the sheet", async ({ page }) => {
+    await page.goto("/");
+    await page
+      .getByRole("textbox", { name: "Search by road number" })
+      .fill("S7");
+    await expect(
+      page.getByRole("button", { name: "Collapse results" }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole("region", { name: "Road segments" }),
+    ).toBeVisible();
+  });
+
+  test("a link to a segment opens the sheet on the segment", async ({
+    page,
+  }) => {
+    await page.goto("/?road=S7&segment=s7-1");
+    await expect(
+      page.getByRole("region", { name: "Selected segment" }),
+    ).toBeVisible();
+  });
+
+  test("the ? sheet explains the map, holds the legend and credits", async ({
+    page,
+  }) => {
+    await page.goto("/");
+    const help = page.getByRole("button", { name: "About the map" });
+    await expect(page.getByRole("region", { name: "Legend" })).toBeHidden();
+    await help.click();
+    const dialog = page.getByRole("dialog", { name: "Reading the map" });
+    await expect(dialog).toBeVisible();
+    await expect(dialog.getByRole("region", { name: "Legend" })).toBeVisible();
+    await expect(dialog.getByText("W. stands for junction")).toBeVisible();
+    await expect(dialog.getByText(/OpenFreeMap/)).toBeVisible();
+    await expect(
+      dialog.getByRole("link", { name: "Full methodology" }),
+    ).toHaveAttribute("href", "/methodology");
+    await expect(
+      dialog.getByRole("link", { name: "Filip Rokita" }),
+    ).toHaveAttribute("href", "https://www.filiprokita.com");
+    await page.keyboard.press("Escape");
+    await expect(dialog).toBeHidden();
+    await expect(help).toBeFocused();
+  });
+
+  test("nothing scrolls sideways and the main controls are easy to hit", async ({
+    page,
+  }) => {
+    await page.goto("/");
+    await expect(
+      page.getByRole("button", { name: "Expand results" }),
+    ).toBeVisible();
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth - window.innerWidth,
+    );
+    expect(overflow).toBeLessThanOrEqual(0);
+    for (const target of [
+      page.getByRole("button", { name: "About the map" }),
+      page.getByRole("combobox", { name: "Period" }),
+      page.locator(".road-search"),
+      page.getByRole("button", { name: /^Ranking/ }),
+    ]) {
+      const box = (await target.boundingBox())!;
+      expect(box.height).toBeGreaterThanOrEqual(44);
+      expect(box.width).toBeGreaterThanOrEqual(44);
+    }
+  });
+});
+
+test("the legend card sits on the map on a desktop", async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(isMobile, "desktop only");
+  await page.goto("/");
+  await expect(page.getByRole("region", { name: "Legend" })).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "About the map" }),
+  ).toBeHidden();
 });

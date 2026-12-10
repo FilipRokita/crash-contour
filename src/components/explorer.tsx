@@ -1,11 +1,12 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import { countOf } from "@/lib/api";
-import { coverageLabel } from "@/lib/format";
+import { coverageLabel, format } from "@/lib/format";
 import { rankRoads, rankSegments, type Metric } from "@/lib/ranking";
 import { focusedRoads, normalizeRoad } from "@/lib/roads";
+import { CUSTOM_MAP_STYLE } from "@/lib/site";
 import { useDataset } from "@/lib/use-dataset";
 import { useFilters } from "@/lib/use-filters";
 import { useHistory } from "@/lib/use-history";
@@ -14,6 +15,8 @@ import { FilterCard } from "./filter-card";
 import { Header } from "./header";
 import { LegendCard } from "./legend-card";
 import { SegmentCard } from "./segment-card";
+import { BottomSheet } from "./bottom-sheet";
+import { HelpButton, HelpSheet } from "./help-sheet";
 import { BackButton, RoadRanking, RoadSegments } from "./ranking-panel";
 
 const RoadMap = dynamic(
@@ -31,6 +34,10 @@ export function Explorer() {
   const { year, kind, road, selection } = filters;
   const { statistics, pending, error, retry } = useStatistics(data?.id, year);
   const [metric, setMetric] = useState<Metric>("total");
+  const [help, setHelp] = useState(false);
+  const helpButton = useRef<HTMLButtonElement>(null);
+  // On a phone the sheet opens by itself once a road or segment is chosen. A tap or drag overrides that.
+  const [sheetChoice, setSheetChoice] = useState<boolean | null>(null);
 
   const query = normalizeRoad(road);
   const roadIds = useMemo(
@@ -81,9 +88,14 @@ export function Explorer() {
     return sum;
   }, [segments, statistics, kind, query, focus]);
 
+  const sheetOpen = sheetChoice ?? Boolean(selection || exactRoad);
+  const go = (next: Partial<typeof filters>) => {
+    update(next);
+    if (next.selection || next.road) setSheetChoice(true);
+  };
   const select = (id: string) => {
     const chosen = segments.find((item) => item.id === id);
-    update({ selection: id, road: chosen?.properties.road ?? road });
+    go({ selection: id, road: chosen?.properties.road ?? road });
   };
   const subject = SUBJECT[kind];
   const period = data
@@ -93,7 +105,7 @@ export function Explorer() {
     : "";
 
   return (
-    <main className="explorer">
+    <main className="explorer" data-sheet={sheetOpen ? "open" : "peek"}>
       <Header floating />
       <h1 className="sr-only">Road safety in Poland</h1>
       <section
@@ -116,9 +128,7 @@ export function Explorer() {
             data={data}
             filters={filters}
             onChange={update}
-            onSearch={(text) => {
-              update({ road: text, selection: "" });
-            }}
+            onSearch={(text) => go({ road: text, selection: "" })}
             total={{
               value: total,
               caption: `${subject}, ${period}`,
@@ -126,7 +136,19 @@ export function Explorer() {
             segmentCount={query ? null : segments.length}
           />
           <LegendCard bands={data.legends[kind] ?? []} kind={kind} />
-          <aside className="panel glass" aria-label="Ranking and segment">
+          <BottomSheet
+            open={sheetOpen}
+            onOpenChange={setSheetChoice}
+            peek={
+              <>
+                <strong>{format.format(total)}</strong>
+                <span>
+                  {subject}, {period}
+                  {query ? "" : ` · ${format.format(segments.length)} segments`}
+                </span>
+              </>
+            }
+          >
             {segment ? (
               <>
                 <BackButton
@@ -168,12 +190,24 @@ export function Explorer() {
                 onMetric={setMetric}
                 subtitle={`${NOUN[kind]}, ${period}`}
                 query={query}
-                onOpen={(value) => update({ road: value, selection: "" })}
+                onOpen={(value) => go({ road: value, selection: "" })}
                 onClear={() => update({ road: "", selection: "" })}
                 state={{ pending, failed: error, onRetry: retry }}
               />
             )}
-          </aside>
+          </BottomSheet>
+          <HelpButton ref={helpButton} onClick={() => setHelp(true)} />
+          {help && (
+            <HelpSheet
+              bands={data.legends[kind] ?? []}
+              kind={kind}
+              customStyle={CUSTOM_MAP_STYLE}
+              onClose={() => {
+                setHelp(false);
+                helpButton.current?.focus();
+              }}
+            />
+          )}
         </>
       ) : (
         <div className="empty status glass" role="status">
