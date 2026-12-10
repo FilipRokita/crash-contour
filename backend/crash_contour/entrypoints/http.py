@@ -2,6 +2,7 @@ from dataclasses import asdict
 from typing import Annotated, Literal
 
 from fastapi import FastAPI, HTTPException, Path, Response
+from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
 from sqlalchemy.exc import SQLAlchemyError
 from starlette.middleware.gzip import GZipMiddleware
@@ -18,6 +19,12 @@ Year = Annotated[int, Path(ge=1900, le=2100)]
 class LegendBand(BaseModel):
     label: str
     color: str
+
+
+LEGENDS = {
+    kind: [LegendBand(label=label, color=color) for _, label, color in bands]
+    for kind, bands in BANDS.items()
+}
 
 
 class Manifest(BaseModel):
@@ -64,8 +71,9 @@ class GeometryCollection(BaseModel):
 
 class AnnualResult(BaseModel):
     segment_id: str
-    crashes: int
-    collisions: int
+    # None means no reliable count: an unverified segment-year with no assigned events.
+    crashes: int | None
+    collisions: int | None
     verified: bool
     crash_color: str
     collision_color: str
@@ -79,6 +87,10 @@ class ComparisonYear(BaseModel):
     statistics: list[AnnualResult]
 
 
+def _reliable(count: int, verified: bool) -> int | None:
+    return count or (0 if verified else None)
+
+
 def _annual_result(row: dict) -> AnnualResult:
     stats = AnnualStats(
         row["segment_id"],
@@ -90,17 +102,17 @@ def _annual_result(row: dict) -> AnnualResult:
     crash_rate, collision_rate = stats.rates(
         length_km=row["length_km"], aadt=row["aadt"], measurement_year=row["measurement_year"]
     )
+    crashes = _reliable(stats.crashes, stats.verified)
+    collisions = _reliable(stats.collisions, stats.verified)
     return AnnualResult(
         segment_id=stats.segment_id,
-        crashes=stats.crashes,
-        collisions=stats.collisions,
+        crashes=crashes,
+        collisions=collisions,
         verified=stats.verified,
         crash_rate=crash_rate,
         collision_rate=collision_rate,
-        crash_color=band_color(EventKind.CRASH, stats.crashes or (0 if stats.verified else None)),
-        collision_color=band_color(
-            EventKind.COLLISION, stats.collisions or (0 if stats.verified else None)
-        ),
+        crash_color=band_color(EventKind.CRASH, crashes),
+        collision_color=band_color(EventKind.COLLISION, collisions),
     )
 
 
@@ -125,8 +137,6 @@ def create_app(reader: DatasetReader | None = None) -> FastAPI:
 
     @app.exception_handler(SQLAlchemyError)
     async def database_error(_request, _error):
-        from fastapi.responses import JSONResponse
-
         return JSONResponse(status_code=503, content={"detail": "Dataset temporarily unavailable"})
 
     @app.get("/api/health")
@@ -139,11 +149,7 @@ def create_app(reader: DatasetReader | None = None) -> FastAPI:
         response.headers["Cache-Control"] = "public, max-age=0, s-maxage=60"
         if dataset is None:
             return None
-        legends = {
-            kind: [LegendBand(label=label, color=color) for _, label, color in bands]
-            for kind, bands in BANDS.items()
-        }
-        return Manifest(**asdict(dataset), legends=legends)
+        return Manifest(**asdict(dataset), legends=LEGENDS)
 
     @app.get("/api/datasets/{dataset}/segments")
     def geometry(dataset: SnapshotId, response: Response) -> GeometryCollection:

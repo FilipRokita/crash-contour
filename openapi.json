@@ -154,11 +154,25 @@
             "title": "Segment Id"
           },
           "crashes": {
-            "type": "integer",
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
             "title": "Crashes"
           },
           "collisions": {
-            "type": "integer",
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
             "title": "Collisions"
           },
           "verified": {

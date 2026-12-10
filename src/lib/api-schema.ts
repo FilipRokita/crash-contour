@@ -81,9 +81,9 @@ export interface components {
             /** Segment Id */
             segment_id: string;
             /** Crashes */
-            crashes: number;
+            crashes: number | null;
             /** Collisions */
-            collisions: number;
+            collisions: number | null;
             /** Verified */
             verified: boolean;
             /** Crash Color */
