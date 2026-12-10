@@ -16,11 +16,11 @@ from backend.crash_contour.infrastructure.files import (
 EVENT_HEADER = "id,year,region,kind,road,chainage_km\n"
 
 
-def write_network(tmp_path, ids=("1",)):
+def write_network(tmp_path, ids=("1",), coordinates=((17.0, 51.0), (17.1, 51.1))):
     features = [
         {
             "type": "Feature",
-            "geometry": {"type": "LineString", "coordinates": [[17.0, 51.0], [17.1, 51.1]]},
+            "geometry": {"type": "LineString", "coordinates": coordinates},
             "properties": {
                 "segment_id": segment_id,
                 "road": "A4",
@@ -115,3 +115,29 @@ def test_event_year_must_be_a_plain_number(tmp_path):
     path.write_text(EVENT_HEADER + "1,\u00b2,02,crash,A4,1\n")
     (event,) = events_from(path)
     assert event.year is None
+
+
+def test_network_from_geojson_builds_segments(tmp_path):
+    traffic = tmp_path / "traffic.csv"
+    traffic.write_text("segment_id,aadt,measurement_year\n1,12000,2021\n")
+    (segment,), shapes = network_from(write_network(tmp_path), traffic, None)
+    assert (segment.id, segment.road, segment.region) == ("1", "A4", "02")
+    assert (segment.start_m, segment.end_m) == (0, 10_000)
+    assert (segment.aadt, segment.measurement_year) == (12_000, 2021)
+    assert segment.geometry["type"] == "LineString"
+    assert set(shapes) == {"1"}
+
+
+def test_network_from_rejects_duplicate_segments(tmp_path):
+    traffic = tmp_path / "traffic.csv"
+    traffic.write_text("segment_id,aadt\n1,100\n")
+    with pytest.raises(ValueError, match="duplicate"):
+        network_from(write_network(tmp_path, ids=("1", "1")), traffic, None)
+
+
+def test_network_from_rejects_geometry_outside_poland(tmp_path):
+    traffic = tmp_path / "traffic.csv"
+    traffic.write_text("segment_id,aadt\n1,100\n")
+    network = write_network(tmp_path, coordinates=((2.0, 48.0), (2.1, 48.1)))
+    with pytest.raises(ValueError, match="outside"):
+        network_from(network, traffic, None)
