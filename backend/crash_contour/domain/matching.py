@@ -3,6 +3,11 @@ from collections.abc import Callable, Iterable
 
 from .models import Event, Match, MatchStatus, Segment
 
+# When the chainage covers several segments, a coordinate settles it only if the nearest
+# segment is this close and the runner-up is at least this much farther away.
+NEAREST_MAX_M = 50
+RUNNER_UP_GAP_M = 70
+
 
 class Matcher:
     def __init__(
@@ -35,19 +40,17 @@ class Matcher:
             return Match(MatchStatus.OUTSIDE_NETWORK)
 
         if event.kilometre_m is not None:
-            intervals = [s for s in candidates if s.start_m is not None and s.end_m is not None]
-            matched = [
-                s
-                for s in intervals
-                if s.start_m is not None
-                and s.end_m is not None
-                and s.start_m <= event.kilometre_m < s.end_m
+            intervals = [
+                (s, s.start_m, s.end_m)
+                for s in candidates
+                if s.start_m is not None and s.end_m is not None
             ]
+            matched = [s for s, start, end in intervals if start <= event.kilometre_m < end]
             if not matched:
                 # Include a final endpoint only when no segment starts there anywhere on the route.
                 starts_here = any(s.start_m == event.kilometre_m for s in route)
                 if not starts_here:
-                    matched = [s for s in intervals if s.end_m == event.kilometre_m]
+                    matched = [s for s, _, end in intervals if end == event.kilometre_m]
             if len(matched) == 1:
                 segment = matched[0]
                 if event.point is not None:
@@ -62,7 +65,7 @@ class Matcher:
                         (self.distance(segment, event.point), segment.id) for segment in matched
                     )
                     nearest, identifier = by_distance[0]
-                    if nearest <= 50 and by_distance[1][0] - nearest >= 70:
+                    if nearest <= NEAREST_MAX_M and by_distance[1][0] - nearest >= RUNNER_UP_GAP_M:
                         return Match(MatchStatus.ASSIGNED, identifier, "chainage_and_gps")
                 return Match(MatchStatus.AMBIGUOUS)
 
@@ -77,6 +80,6 @@ class Matcher:
         result = (
             MatchStatus.MISSING_LOCATION
             if event.kilometre_m is None
-            else (MatchStatus.OUTSIDE_NETWORK)
+            else MatchStatus.OUTSIDE_NETWORK
         )
         return Match(result)
