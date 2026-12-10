@@ -20,6 +20,16 @@ from ..infrastructure.files import (
 from ..infrastructure.postgres import PostgresDatasets, engine_for
 from .settings import Settings
 
+IMPORT_VERSION = "import-v2"
+
+
+def _identity(
+    paths: list[Path | None], years: tuple[int, ...], gps_fallback_m: int | None, matcher: Matcher
+) -> str:
+    """Identify a snapshot by its inputs and by every setting that changes the result."""
+    reference = sorted(matcher.reference_years)
+    return fingerprint(paths, f"{IMPORT_VERSION}:{years}:{gps_fallback_m}:{reference}")
+
 
 def _repository() -> PostgresDatasets:
     url = Settings().database_write_url
@@ -67,9 +77,11 @@ def _import(args: argparse.Namespace) -> None:
         raise SystemExit("Each selected year requires at least one matched record")
     if args.dry_run:
         return
-    identity = fingerprint(
+    identity = _identity(
         [args.events, args.roads, args.traffic, args.errata, args.certified],
-        f"import-v2:{args.years}:{args.gps_fallback_m}",
+        args.years,
+        args.gps_fallback_m,
+        matcher,
     )
     snapshot = Snapshot(identity, args.years, GPR_EDITION, False, segments, statistics)
     print("Dataset activated" if _repository().publish(snapshot) else "Dataset already imported")
