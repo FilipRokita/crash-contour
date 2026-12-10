@@ -26,14 +26,14 @@
 ---
 
 <p align="center">
-  <img src="docs/images/showcase.png" alt="Crash Contour showing surveyed roads across Poland on desktop and a selected A4 segment on mobile" width="960">
+  <img src="docs/images/showcase.png" alt="Crash Contour on desktop with the road ranking, and a selected A4 segment with yearly counts on mobile" width="960">
 </p>
 
 ---
 
-**Crash Contour** is an interactive road safety map for Poland. Choose a year, or all years together, and switch between crashes, collisions and both to see where events were recorded along the surveyed national road network.
+**Crash Contour** is an interactive road safety map for Poland. Choose a year, or all years together, and switch between crashes, collisions and both to see where events were recorded along the surveyed national road network. A ranking lists the roads with the most events, or the most per kilometre, and opens into the segments of a road.
 
-Search for a road such as **A4** and open a segment to see its length, event counts and average daily traffic. Copy the URL to share the same year, filter and selected segment.
+Search for a road such as **A4** and open a segment to see its length, event counts, the split between crashes and collisions, the count for every year and average daily traffic. Copy the URL to share the same year, filter and selected segment.
 
 ## 📖 Table of contents
 
@@ -76,7 +76,7 @@ flowchart LR
         direction TB
         API["FastAPI"]
         Web["Next.js and MapLibre"]
-        API -->|Manifest, geometry and annual counts| Web
+        API -->|Manifest, geometry, annual counts and segment history| Web
         API -.->|OpenAPI| Types["Generated TypeScript types"]
         Types -.-> Web
     end

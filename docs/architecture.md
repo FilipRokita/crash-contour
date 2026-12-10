@@ -31,6 +31,8 @@ The all-years view comes from `/api/datasets/{dataset}/summary`. It sums each se
 
 `GET /api/datasets/{dataset}/segments/{segment}/history` returns one segment's counts per year (`null` where the count is not reliable), for the per-year bars in the segment card.
 
+The road ranking is computed in the browser from the statistics already loaded, in `src/lib/ranking.ts` (pure functions with unit tests). Total sums the reliable counts, Per km divides the yearly count by the length of the reliable segments, and segments under 2 km are not ranked per km. On a phone the results panel is a bottom sheet, on a desktop a card, from one set of components and CSS.
+
 ## Dataset versions and rollback
 
 The map loads a dataset manifest, immutable segment geometry and one year of statistics, or the all-years summary. Geometry and statistics share a version identifier. A failed update leaves the previous active snapshot untouched. PostgreSQL transactions and advisory locks serialize writes. Two snapshots are retained to support rollback.

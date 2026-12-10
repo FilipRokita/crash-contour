@@ -24,7 +24,7 @@ export default function Methodology() {
         <section>
           <h2>Coverage</h2>
           <p>
-            The map covers surveyed national road segments in Poland. The year
+            The map covers surveyed national road segments in Poland. The period
             selector shows the years included in the active dataset. The basemap
             also shows roads outside the study network.
           </p>
@@ -45,8 +45,9 @@ export default function Methodology() {
             Crashes are recorded events with an injury or fatality. Collisions
             are recorded events without a recorded injury or fatality. Colors
             show counts assigned to each segment. Each event type uses fixed
-            bands across years. Grey and n/a indicate that a reliable count is
-            unavailable. Zero is shown only for a segment and year with verified
+            bands across years. A thin dashed line and n/a mean that a reliable
+            count is unavailable. That is not the same as zero. A solid slate
+            line means zero, shown only for a segment and year with verified
             coverage.
           </p>
           <p>
@@ -56,6 +57,23 @@ export default function Methodology() {
             keeps the same bands as a single year. The All events view adds
             crashes and collisions and uses its own bands, tuned to the spread
             of the data.
+          </p>
+        </section>
+        <section>
+          <h2>Ranking</h2>
+          <p>
+            The ranking lists roads by their recorded events in the chosen
+            period and event type. Total adds up the events on the road, so long
+            roads rank high. Per km divides the yearly events by the length of
+            the segments with a reliable count, which makes roads of different
+            length comparable. Segments without a reliable count are left out of
+            every sum, and segments under 2 km are not ranked per km because a
+            few events would swing the rate. Open a road to rank its segments
+            the same way.
+          </p>
+          <p>
+            Segment names come from the source. W. stands for junction (węzeł),
+            for example W. Rudno.
           </p>
         </section>
         <section>
