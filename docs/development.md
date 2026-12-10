@@ -34,6 +34,7 @@ uv run --locked --group dev pytest
 npm run lint
 npm run format:check
 npm run typecheck
+npm run test:unit
 npm run build
 npm run test:e2e
 ```

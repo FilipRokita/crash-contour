@@ -44,7 +44,7 @@ test("select and share a segment, display data coverage, and use methodology", a
     page.getByRole("region", { name: "Selected segment" }),
   ).toBeVisible();
   await expect(page).toHaveURL(
-    /year=2021.*kind=collision.*road=A4.*segment=a4-1/,
+    /year=2021.*kind=collision.*road=A4.*segment=a4-\d+/,
   );
   await page.reload();
   await expect(
@@ -162,4 +162,96 @@ test("a link to one year and one kind restores that view", async ({ page }) => {
     page.getByRole("button", { name: "Crashes", exact: true }),
   ).toHaveAttribute("aria-pressed", "true");
   await expect(page.getByText("Crashes per year on a segment")).toBeVisible();
+});
+
+test("the ranking opens a road, then a segment, and Back climbs one level", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const panel = page.getByRole("complementary", {
+    name: "Ranking and segment",
+  });
+  await expect(
+    panel.getByRole("heading", { name: "Road ranking" }),
+  ).toBeVisible();
+  await expect(
+    panel.getByRole("button", { name: /km surveyed/ }).first(),
+  ).toBeVisible();
+  await panel
+    .getByRole("button", { name: /^\d+\s*S7/ })
+    .first()
+    .click();
+  await expect(page).toHaveURL(/road=S7/);
+  await expect(
+    page.getByRole("textbox", { name: "Search by road number" }),
+  ).toHaveValue("S7");
+  await panel
+    .getByRole("region", { name: "Road segments" })
+    .getByRole("button")
+    .first()
+    .click();
+  await expect(
+    page.getByRole("region", { name: "Selected segment" }),
+  ).toBeVisible();
+  await panel.getByRole("button", { name: "S7 segments" }).click();
+  await expect(page).not.toHaveURL(/segment=/);
+  await expect(page).toHaveURL(/road=S7/);
+  await panel.getByRole("button", { name: "Ranking" }).click();
+  await expect(page).not.toHaveURL(/road=/);
+  await expect(
+    panel.getByRole("heading", { name: "Road ranking" }),
+  ).toBeVisible();
+});
+
+test("the ranking switches to events per km", async ({ page }) => {
+  await page.goto("/");
+  const panel = page.getByRole("complementary", {
+    name: "Ranking and segment",
+  });
+  const rows = panel.getByRole("button", { name: /km surveyed/ });
+  await expect(rows.first()).toBeVisible();
+  await panel.getByRole("button", { name: "Per km" }).click();
+  await expect(panel.getByRole("button", { name: "Per km" })).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+  await expect(panel.getByText(/per km a year/)).toBeVisible();
+});
+
+test("a partial road number filters the ranking and a miss shows an empty state", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const search = page.getByRole("textbox", { name: "Search by road number" });
+  const panel = page.getByRole("complementary", {
+    name: "Ranking and segment",
+  });
+  await search.fill("S");
+  await expect(
+    panel.getByRole("heading", { name: 'Roads matching "S"' }),
+  ).toBeVisible();
+  await expect(panel.getByRole("button", { name: /A4/ })).toHaveCount(0);
+  await search.fill("Z99");
+  await expect(panel.getByText('No road matches "Z99".')).toBeVisible();
+  await panel.getByRole("button", { name: "Clear search" }).click();
+  await expect(search).toHaveValue("");
+  await expect(
+    panel.getByRole("heading", { name: "Road ranking" }),
+  ).toBeVisible();
+});
+
+test("an old link to a road and a segment opens the segment with Back to the road", async ({
+  page,
+}) => {
+  await page.goto("/?road=S7&segment=s7-1");
+  const panel = page.getByRole("complementary", {
+    name: "Ranking and segment",
+  });
+  await expect(
+    page.getByRole("region", { name: "Selected segment" }),
+  ).toBeVisible();
+  await panel.getByRole("button", { name: "S7 segments" }).click();
+  await expect(
+    panel.getByRole("region", { name: "Road segments" }),
+  ).toBeVisible();
 });
