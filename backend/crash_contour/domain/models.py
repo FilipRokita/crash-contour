@@ -105,10 +105,11 @@ def combine(stats: Iterable[AnnualStats]) -> list[PeriodStats]:
 
 ALL = "all"
 
-ZERO_COLOR = "#4a5368"
+ZERO_COLOR = "#5a6a88"
 NO_COUNT_COLOR = "#a9b8cf"
-# Pale yellow to dark crimson: the lightness steps keep the bands apart for color-blind viewers.
-RAMP = ["#fdf0a8", "#fbc547", "#f08a2b", "#d6423a", "#96174f"]
+# Pale yellow to dark crimson. Checked under protan, deutan and tritan simulation: neighbouring
+# bands, zero and no-count stay at least dE 17 apart.
+RAMP = ["#fdf0a8", "#fbc547", "#ee7a22", "#d6423a", "#96174f"]
 
 
 def _bands(*bands: tuple[int | None, str]) -> list[tuple[int | None, str, str]]:

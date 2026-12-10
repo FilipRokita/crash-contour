@@ -74,7 +74,7 @@ def test_manifest_lists_legends_for_each_view():
     body = client(FakeReader(info=info)).get("/api/dataset").json()
     assert body["id"] == SNAPSHOT
     assert set(body["legends"]) == {"crash", "collision", "all"}
-    assert body["legends"]["crash"][0] == {"label": "0", "color": "#4a5368"}
+    assert body["legends"]["crash"][0] == {"label": "0", "color": "#5a6a88"}
 
 
 def test_geometry_is_immutable_and_missing_datasets_are_404():
@@ -93,7 +93,7 @@ def test_unverified_zero_is_unknown_and_verified_zero_is_zero():
     assert (unverified["crashes"], unverified["collisions"]) == (3, None)
     assert unverified["collision_color"] == "#a9b8cf"
     assert (verified["crashes"], verified["collisions"]) == (0, 0)
-    assert verified["crash_color"] == "#4a5368"
+    assert verified["crash_color"] == "#5a6a88"
 
 
 def test_year_total_follows_the_same_reliability_rule():
@@ -127,9 +127,9 @@ def test_summary_sums_reliable_years_and_colors_by_yearly_average():
     assert (counted["crashes"], counted["collisions"], counted["total"]) == (6, 30, 36)
     assert counted["years_counted"] == 2
     # Averages: 3 crashes, 15 collisions and 18 events a year.
-    assert counted["crash_color"] == "#f08a2b"
-    assert counted["collision_color"] == "#f08a2b"
-    assert counted["total_color"] == "#f08a2b"
+    assert counted["crash_color"] == "#ee7a22"
+    assert counted["collision_color"] == "#ee7a22"
+    assert counted["total_color"] == "#ee7a22"
     assert (unknown["crashes"], unknown["total"], unknown["years_counted"]) == (None, None, 0)
     assert unknown["total_color"] == "#a9b8cf"
 

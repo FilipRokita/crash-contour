@@ -444,3 +444,78 @@ test("the legend card sits on the map on a desktop", async ({
     page.getByRole("button", { name: "About the map" }),
   ).toBeHidden();
 });
+
+test("the ranking shows a loading state, then the data", async ({
+  page,
+  isMobile,
+}) => {
+  await page.route("**/api/datasets/*/summary", async (route) => {
+    await new Promise((resolve) => setTimeout(resolve, 2500));
+    await route.continue();
+  });
+  await page.goto("/");
+  await openResults(page, isMobile);
+  await expect(page.locator(".rank-list[aria-busy='true']")).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: /km surveyed/ }).first(),
+  ).toBeVisible();
+});
+
+test("a failed statistics request shows an error in the ranking and retries", async ({
+  page,
+  isMobile,
+}) => {
+  await page.route(
+    "**/api/datasets/*/summary",
+    (route) => route.fulfill({ status: 503 }),
+    { times: 1 },
+  );
+  await page.goto("/");
+  await openResults(page, isMobile);
+  await expect(page.getByText("Could not load this data.")).toBeVisible();
+  await page.getByRole("button", { name: "Try again" }).click();
+  await expect(
+    page.getByRole("button", { name: /km surveyed/ }).first(),
+  ).toBeVisible();
+});
+
+test("the demo dataset is labelled", async ({ page, isMobile }) => {
+  test.skip(isMobile, "the label sits in the desktop filter card");
+  await page.goto("/");
+  await expect(page.getByText("Demo data")).toBeVisible();
+});
+
+test("a segment with no reliable count says n/a, not zero", async ({
+  page,
+}) => {
+  await page.route("**/api/datasets/*/summary", async (route) => {
+    const response = await route.fetch();
+    const body = await response.json();
+    for (const item of body.statistics)
+      if (item.segment_id === "s7-1")
+        Object.assign(item, {
+          crashes: null,
+          collisions: null,
+          total: null,
+          years_counted: 0,
+        });
+    await route.fulfill({ response, json: body });
+  });
+  await page.goto("/?road=S7&segment=s7-1");
+  const card = page.getByRole("region", { name: "Selected segment" });
+  await expect(card.locator(".big-number strong")).toHaveText("n/a");
+  await expect(card.getByText(/This is not the same as zero/)).toBeVisible();
+});
+
+test("the page loads without console errors", async ({ page }) => {
+  const problems: string[] = [];
+  page.on("pageerror", (error) => problems.push(error.message));
+  page.on("console", (message) => {
+    if (message.type() === "error") problems.push(message.text());
+  });
+  await page.goto("/?road=S7&segment=s7-1");
+  await expect(
+    page.getByRole("region", { name: "Selected segment" }),
+  ).toBeVisible();
+  expect(problems).toEqual([]);
+});

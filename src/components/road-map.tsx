@@ -32,6 +32,20 @@ const POLAND_VIEW: LngLatBoundsLike = [
 ];
 const SOURCE = "surveyed-roads";
 
+// Labels that only add noise under the colored roads: regions, small places and road names.
+const NOISY_LABELS =
+  /^(place_(state|suburb|village)|highway_name|water_name|road_oneway)/;
+
+/** Dim the basemap labels so the data is the loudest thing on the map. Works on any style by layer type. */
+function quietBasemap(map: MapLibreMap) {
+  for (const layer of map.getStyle().layers) {
+    if (layer.type !== "symbol") continue;
+    if (NOISY_LABELS.test(layer.id))
+      map.setLayoutProperty(layer.id, "visibility", "none");
+    else map.setPaintProperty(layer.id, "text-opacity", 0.7);
+  }
+}
+
 /** Keep fitted roads clear of the floating panels. */
 function fitPadding(width: number, height: number) {
   return width >= 1024
@@ -103,6 +117,7 @@ export function RoadMap({
     });
     instance.once("load", () => {
       setUnavailable(false);
+      quietBasemap(instance);
       instance.addSource(SOURCE, {
         type: "geojson",
         data: { type: "FeatureCollection", features: [] },

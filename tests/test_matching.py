@@ -73,7 +73,7 @@ def test_combine_sums_only_reliable_years():
     assert one.verified
     assert (two.years_counted, two.total, two.verified) == (0, 0, False)
     # 5 crashes over 2 years average 2.5, which rounds up into the 3 band.
-    assert average_color("crash", 5, 2) == "#f08a2b"
+    assert average_color("crash", 5, 2) == "#ee7a22"
     assert average_color("crash", 0, 0) == "#a9b8cf"
 
 
