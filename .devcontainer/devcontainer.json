@@ -24,6 +24,7 @@
     "vscode": {
       "extensions": [
         "openai.chatgpt",
+        "anthropic.claude-code",
         "charliermarsh.ruff",
         "ms-python.python",
         "ms-python.mypy-type-checker",
