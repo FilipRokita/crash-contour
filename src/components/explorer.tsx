@@ -131,7 +131,7 @@ export function Explorer() {
             onSearch={(text) => go({ road: text, selection: "" })}
             total={{
               value: total,
-              caption: `${subject}, ${period}`,
+              caption: `${subject}${exactRoad ? " on " + exactRoad : ""}, ${period}`,
             }}
             segmentCount={query ? null : segments.length}
           />
@@ -153,7 +153,12 @@ export function Explorer() {
               <>
                 <BackButton
                   label={`${segment.properties.road} segments`}
-                  onClick={() => update({ selection: "" })}
+                  onClick={() =>
+                    update({
+                      selection: "",
+                      road: segment.properties.road,
+                    })
+                  }
                 />
                 <SegmentCard
                   segment={segment}

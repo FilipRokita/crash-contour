@@ -234,11 +234,10 @@ test("the ranking switches to events per km", async ({ page, isMobile }) => {
   });
   const rows = panel.getByRole("button", { name: /km surveyed/ });
   await expect(rows.first()).toBeVisible();
-  await panel.getByRole("button", { name: "Per km" }).click();
-  await expect(panel.getByRole("button", { name: "Per km" })).toHaveAttribute(
-    "aria-pressed",
-    "true",
-  );
+  await panel.getByRole("button", { name: "Per km", exact: true }).click();
+  await expect(
+    panel.getByRole("button", { name: "Per km", exact: true }),
+  ).toHaveAttribute("aria-pressed", "true");
   await expect(panel.getByText(/per km a year/)).toBeVisible();
 });
 
@@ -425,6 +424,7 @@ test.describe("phone layout", () => {
       page.getByRole("combobox", { name: "Period" }),
       page.locator(".road-search"),
       page.getByRole("button", { name: /^Ranking/ }),
+      page.getByRole("button", { name: "Expand results" }),
     ]) {
       const box = (await target.boundingBox())!;
       expect(box.height).toBeGreaterThanOrEqual(44);
@@ -518,4 +518,39 @@ test("the page loads without console errors", async ({ page }) => {
     page.getByRole("region", { name: "Selected segment" }),
   ).toBeVisible();
   expect(problems).toEqual([]);
+});
+
+test("a road with no reliable count is not listed as zero", async ({
+  page,
+  isMobile,
+}) => {
+  await page.route("**/api/datasets/*/summary", async (route) => {
+    const response = await route.fetch();
+    const body = await response.json();
+    for (const item of body.statistics)
+      if (item.segment_id.startsWith("s19-"))
+        Object.assign(item, {
+          crashes: null,
+          collisions: null,
+          total: null,
+          years_counted: 0,
+        });
+    await route.fulfill({ response, json: body });
+  });
+  await page.goto("/");
+  await openResults(page, isMobile);
+  await expect(
+    page.getByRole("button", { name: /km surveyed/ }).first(),
+  ).toBeVisible();
+  await expect(page.getByRole("button", { name: /S19/ })).toHaveCount(0);
+});
+
+test("Back from a segment link without a road lands on that road", async ({
+  page,
+}) => {
+  await page.goto("/?segment=s7-1");
+  await page.getByRole("button", { name: "S7 segments" }).click();
+  await expect(
+    page.getByRole("region", { name: "Road segments" }),
+  ).toBeVisible();
 });

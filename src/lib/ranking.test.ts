@@ -94,3 +94,14 @@ test("segments under 2 km and n/a segments are not ranked per km", () => {
     ],
   );
 });
+
+test("a road whose segments are all n/a is not ranked, not shown as zero", () => {
+  const rows = rankRoads(
+    [item("a", "A1", 10, null), item("b", "S7", 10, 0)],
+    "total",
+  );
+  assert.deepEqual(
+    rows.map((row) => [row.road, row.total]),
+    [["S7", 0]],
+  );
+});

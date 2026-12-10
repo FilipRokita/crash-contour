@@ -139,7 +139,12 @@ export function RoadRanking({
         </Notice>
       ) : (
         <>
-          <div className="rank-list">
+          <div
+            className="rank-list"
+            role="region"
+            tabIndex={0}
+            aria-label="Roads"
+          >
             {shown.map((row, index) => (
               <button
                 className="rank-row"
@@ -152,9 +157,14 @@ export function RoadRanking({
                   {decimal.format(row.km)} km surveyed
                 </span>
                 <span className="rank-value">
-                  {metric === "total"
-                    ? format.format(row.total)
-                    : decimal.format(row.perKm ?? 0)}
+                  {metric === "total" ? (
+                    format.format(row.total)
+                  ) : (
+                    <>
+                      {decimal.format(row.perKm ?? 0)}
+                      <small>per km</small>
+                    </>
+                  )}
                 </span>
                 <Bar share={(value(row) / top) * 100} />
               </button>
@@ -240,7 +250,7 @@ export function RoadSegments({
                     ? row.count === null
                       ? "n/a"
                       : format.format(row.count)
-                    : decimal.format(row.perKm ?? 0)}
+                    : `${decimal.format(row.perKm ?? 0)}/km`}
                   <small>{decimal.format(row.lengthKm)} km</small>
                 </span>
                 <Bar

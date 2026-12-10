@@ -44,7 +44,7 @@ function yearly(item: RankInput) {
 export function rankRoads(items: RankInput[], metric: Metric): RoadRow[] {
   const roads = new Map<
     string,
-    RoadRow & { reliableKm: number; yearly: number }
+    RoadRow & { reliableKm: number; yearly: number; reliable: number }
   >();
   for (const item of items) {
     const row = roads.get(item.road) ?? {
@@ -55,6 +55,7 @@ export function rankRoads(items: RankInput[], metric: Metric): RoadRow[] {
       perKm: null,
       reliableKm: 0,
       yearly: 0,
+      reliable: 0,
     };
     row.segments += 1;
     row.km += item.lengthKm;
@@ -63,15 +64,20 @@ export function rankRoads(items: RankInput[], metric: Metric): RoadRow[] {
       row.total += item.count!;
       row.yearly += perYear;
       row.reliableKm += item.lengthKm;
+      row.reliable += 1;
     }
     roads.set(item.road, row);
   }
-  const rows = [...roads.values()].map(
-    ({ reliableKm, yearly: perYear, ...row }) => ({
-      ...row,
-      perKm: reliableKm > 0 ? perYear / reliableKm : null,
-    }),
-  );
+  // A road with no reliable segment has nothing to rank, so it is left out instead of shown as 0.
+  const rows = [...roads.values()]
+    .filter((row) => row.reliable > 0)
+    .map((row): RoadRow => ({
+      road: row.road,
+      segments: row.segments,
+      km: row.km,
+      total: row.total,
+      perKm: row.reliableKm > 0 ? row.yearly / row.reliableKm : null,
+    }));
   const value = (row: RoadRow) => (metric === "total" ? row.total : row.perKm);
   return rows
     .filter((row) => value(row) !== null)
