@@ -7,6 +7,7 @@ import { coverageLabel, format } from "@/lib/format";
 import { rankRoads, rankSegments, type Metric } from "@/lib/ranking";
 import { focusedRoads, normalizeRoad } from "@/lib/roads";
 import { CUSTOM_MAP_STYLE } from "@/lib/site";
+import { Attribution } from "./attribution";
 import { useDataset } from "@/lib/use-dataset";
 import { useFilters } from "@/lib/use-filters";
 import { useHistory } from "@/lib/use-history";
@@ -62,6 +63,15 @@ export function Explorer() {
       }),
     [segments, statistics, kind],
   );
+  const searchable = useMemo(
+    () =>
+      segments.map((item) => ({
+        id: item.id,
+        name: item.properties.name,
+        road: item.properties.road,
+      })),
+    [segments],
+  );
   const exactRoad = roadIds.includes(query) ? query : "";
   const roadRows = useMemo(
     () =>
@@ -91,11 +101,26 @@ export function Explorer() {
   const sheetOpen = sheetChoice ?? Boolean(selection || exactRoad);
   const go = (next: Partial<typeof filters>) => {
     update(next);
-    if (next.selection || next.road) setSheetChoice(true);
+    // Open the sheet for a new choice, but never fight a sheet the user collapsed.
+    if ((next.selection || next.road) && sheetChoice === null)
+      setSheetChoice(true);
+  };
+  // The logo returns to the clean start, as if the page had just been opened.
+  const goHome = () => {
+    update({ year: "all", kind: "all", road: "", selection: "" });
+    setMetric("total");
+    setSheetChoice(null);
+    setHelp(false);
   };
   const select = (id: string) => {
     const chosen = segments.find((item) => item.id === id);
     go({ selection: id, road: chosen?.properties.road ?? road });
+  };
+  // On the map the first click picks the whole road. A click on the road already open picks that segment.
+  const pickOnMap = (id: string) => {
+    const chosen = segments.find((item) => item.id === id);
+    if (!chosen || chosen.properties.road === exactRoad) select(id);
+    else go({ road: chosen.properties.road, selection: "" });
   };
   const subject = SUBJECT[kind];
   const period = data
@@ -105,8 +130,12 @@ export function Explorer() {
     : "";
 
   return (
-    <main className="explorer" data-sheet={sheetOpen ? "open" : "peek"}>
-      <Header floating />
+    <main
+      className="explorer"
+      data-sheet={sheetOpen ? "open" : "peek"}
+      data-named={segment || exactRoad ? "" : undefined}
+    >
+      <Header onHome={goHome} />
       <h1 className="sr-only">Road safety in Poland</h1>
       <section
         className="map-panel"
@@ -119,33 +148,67 @@ export function Explorer() {
           kind={kind}
           selection={selection}
           focus={focus}
-          onSelect={select}
+          onSelect={pickOnMap}
         />
       </section>
+      {!CUSTOM_MAP_STYLE && <Attribution />}
       {data ? (
         <>
           <FilterCard
             data={data}
             filters={filters}
             onChange={update}
-            onSearch={(text) => go({ road: text, selection: "" })}
+            roads={roadIds}
+            segments={searchable}
+            onPickRoad={(value) => go({ road: value, selection: "" })}
+            onPickSegment={select}
+            onClear={() => update({ road: "", selection: "" })}
             total={{
               value: total,
               caption: `${subject}${exactRoad ? " on " + exactRoad : ""}, ${period}`,
             }}
             segmentCount={query ? null : segments.length}
+            segmentName={segment?.properties.name}
           />
           <LegendCard bands={data.legends[kind] ?? []} kind={kind} />
           <BottomSheet
             open={sheetOpen}
             onOpenChange={setSheetChoice}
+            action={segment || exactRoad ? "Details" : "Ranking"}
+            back={
+              segment
+                ? {
+                    label: `Back to ${segment.properties.road} segments`,
+                    onClick: () =>
+                      update({ selection: "", road: segment.properties.road }),
+                  }
+                : exactRoad
+                  ? {
+                      label: "Back to ranking",
+                      onClick: () => update({ road: "", selection: "" }),
+                    }
+                  : undefined
+            }
             peek={
               <>
-                <strong>{format.format(total)}</strong>
+                <strong>
+                  {format.format(
+                    segment
+                      ? (countOf(statistics.get(segment.id), kind) ?? 0)
+                      : total,
+                  )}
+                </strong>
                 <span>
                   {subject}, {period}
-                  {query ? "" : ` · ${format.format(segments.length)} segments`}
+                  {!query && !segment && !exactRoad
+                    ? ` · ${format.format(segments.length)} segments`
+                    : ""}
                 </span>
+                {(segment || exactRoad) && (
+                  <span className="peek-name">
+                    {segment ? segment.properties.name : exactRoad}
+                  </span>
+                )}
               </>
             }
           >
@@ -181,7 +244,6 @@ export function Explorer() {
                 km={roadItems.reduce((sum, item) => sum + item.lengthKm, 0)}
                 events={total}
                 rows={segmentRows}
-                hidden={roadItems.filter((item) => item.lengthKm < 2).length}
                 metric={metric}
                 onMetric={setMetric}
                 onBack={() => update({ road: "", selection: "" })}
@@ -206,10 +268,9 @@ export function Explorer() {
             <HelpSheet
               bands={data.legends[kind] ?? []}
               kind={kind}
-              customStyle={CUSTOM_MAP_STYLE}
               onClose={() => {
                 setHelp(false);
-                helpButton.current?.focus();
+                helpButton.current?.focus({ preventScroll: true });
               }}
             />
           )}

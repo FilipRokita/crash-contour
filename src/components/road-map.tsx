@@ -105,13 +105,14 @@ export function RoadMap({
       return () => cancelAnimationFrame(frame);
     }
     map.current = instance;
-    // The default style's credit lives in the help sheet on a phone, so the control is left out there.
-    const phone = container.current.clientWidth < 1024;
-    if (!phone || CUSTOM_MAP_STYLE)
+    // The default style's credit is a fixed line on the page. A custom style brings its own.
+    if (CUSTOM_MAP_STYLE) {
+      const phone = container.current.clientWidth < 1024;
       instance.addControl(
         new AttributionControl({ compact: phone }),
         phone ? "bottom-left" : "bottom-right",
       );
+    }
     instance.once("error", () => {
       if (!instance.getSource(SOURCE)) setUnavailable(true);
     });
@@ -221,8 +222,23 @@ export function RoadMap({
     });
   }, [ready, segments, statistics, kind, selection, focus]);
 
+  const hadFocus = useRef(false);
   useEffect(() => {
-    if (!ready || (!focus.size && !selection)) return;
+    if (!ready) return;
+    if (!focus.size && !selection) {
+      // Back to the ranking (or the logo): show the whole country again.
+      if (hadFocus.current)
+        map.current?.fitBounds(POLAND_VIEW, {
+          padding: fitPadding(
+            container.current?.clientWidth ?? 0,
+            container.current?.clientHeight ?? 0,
+          ),
+          duration: 550,
+        });
+      hadFocus.current = false;
+      return;
+    }
+    hadFocus.current = true;
     const selected = segments.find((segment) => segment.id === selection);
     const target = selected
       ? [selected]

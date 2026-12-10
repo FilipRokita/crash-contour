@@ -9,3 +9,35 @@ export function focusedRoads(query: string, roads: readonly string[]) {
   if (roads.includes(query)) return new Set([query]);
   return new Set(roads.filter((road) => road.startsWith(query)));
 }
+
+const MAX_ROADS = 5;
+const MAX_SEGMENTS = 6;
+
+export type Suggestions = {
+  roads: string[];
+  segments: { id: string; name: string; road: string }[];
+};
+
+/** What the search offers for a text: roads that start with it, segments whose name contains it. */
+export function suggest(
+  text: string,
+  roads: readonly string[],
+  segments: readonly { id: string; name: string; road: string }[],
+): Suggestions {
+  const road = normalizeRoad(text);
+  const name = text.trim().toLowerCase();
+  return {
+    roads: road
+      ? roads
+          .filter((id) => id.startsWith(road))
+          .sort((a, b) => Number(b === road) - Number(a === road))
+          .slice(0, MAX_ROADS)
+      : [],
+    segments:
+      name.length >= 2
+        ? segments
+            .filter((item) => item.name.toLowerCase().includes(name))
+            .slice(0, MAX_SEGMENTS)
+        : [],
+  };
+}

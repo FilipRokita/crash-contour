@@ -12,6 +12,18 @@ const style = {
   ],
 };
 
+async function choosePeriod(page: Page, label: string) {
+  await page.getByRole("combobox", { name: "Period" }).click();
+  await page.getByRole("option", { name: label, exact: true }).click();
+}
+
+/** Typing only suggests, so choose the first suggestion, as Enter does. */
+async function pickRoad(page: Page, text: string) {
+  const search = page.getByRole("combobox", { name: "Search by road number" });
+  await search.fill(text);
+  await search.press("Enter");
+}
+
 /** On a phone the results sheet starts as a peek, so open it before reading the ranking. */
 async function openResults(page: Page, isMobile: boolean) {
   if (isMobile)
@@ -35,12 +47,14 @@ test("select and share a segment, display data coverage, and use methodology", a
     page.goto("/"),
   ]);
   await expect(page.locator(".maplibregl-canvas")).toBeVisible();
+  await page.getByRole("combobox", { name: "Period" }).click();
   await expect(
     page.getByRole("option", { name: "All years", exact: true }),
-  ).toBeAttached();
-  await page.getByRole("combobox", { name: "Period" }).selectOption("2021");
+  ).toBeVisible();
+  await page.keyboard.press("Escape");
+  await choosePeriod(page, "2021");
   await page.getByRole("button", { name: "Collisions", exact: true }).click();
-  await page.getByRole("textbox", { name: "Search by road number" }).fill("A4");
+  await pickRoad(page, "A4");
   const first = page
     .getByRole("region", { name: "Road segments" })
     .getByRole("button")
@@ -68,14 +82,13 @@ test("select and share a segment, display data coverage, and use methodology", a
   ).toBeVisible();
 });
 
+// The first map click picks a whole road, so the road is opened first and the click then picks a segment.
 test("select a segment by clicking it on the map", async ({
   page,
   isMobile,
 }) => {
   await page.goto("/");
-  await page
-    .getByRole("textbox", { name: "Search by road number" })
-    .fill("S19");
+  await pickRoad(page, "S19");
   // Wait for the map to finish fitting the road before looking for it.
   await page.waitForTimeout(1000);
   const canvas = page.locator(".maplibregl-canvas");
@@ -100,9 +113,10 @@ test("select a segment by clicking it on the map", async ({
 
 test("road search ignores spaces and the DK prefix", async ({ page }) => {
   await page.goto("/");
-  const search = page.getByRole("textbox", { name: "Search by road number" });
+  const search = page.getByRole("combobox", { name: "Search by road number" });
   for (const query of ["S 7", "dk s7"]) {
     await search.fill(query);
+    await search.press("Enter");
     await expect(
       page.getByRole("button", { name: /Warsaw to Radom/ }).first(),
     ).toBeVisible();
@@ -123,7 +137,7 @@ test("road list works when WebGL is unavailable", async ({ page }) => {
   });
   await page.goto("/");
   await expect(page.getByText("Map unavailable.")).toBeVisible();
-  await page.getByRole("textbox", { name: "Search by road number" }).fill("S7");
+  await pickRoad(page, "S7");
   await page
     .getByRole("button", { name: /Warsaw to Radom/ })
     .first()
@@ -145,21 +159,21 @@ test("shows an API failure and recovers after retry", async ({ page }) => {
   ).toBeVisible();
   await page.getByRole("button", { name: "Try again" }).click();
   await expect(
-    page.getByRole("textbox", { name: "Search by road number" }),
+    page.getByRole("combobox", { name: "Search by road number" }),
   ).toBeVisible();
 });
 
 test("opens on all years and all events", async ({ page, isMobile }) => {
   await page.goto("/");
-  await expect(page.getByRole("combobox", { name: "Period" })).toHaveValue(
-    "all",
+  await expect(page.getByRole("combobox", { name: "Period" })).toContainText(
+    "All years",
   );
   const kinds = page.getByRole("group", { name: "Events" }).getByRole("button");
   await expect(kinds.first()).toHaveText("All");
   await expect(kinds.first()).toHaveAttribute("aria-pressed", "true");
   if (!isMobile)
     await expect(page.getByText("Events per year on a segment")).toBeVisible();
-  await page.getByRole("textbox", { name: "Search by road number" }).fill("S7");
+  await pickRoad(page, "S7");
   await page
     .getByRole("button", { name: /Warsaw to Radom/ })
     .first()
@@ -175,7 +189,7 @@ test("a link to one year and one kind restores that view", async ({
   isMobile,
 }) => {
   await page.goto("/?year=2021&kind=crash");
-  await expect(page.getByRole("combobox", { name: "Period" })).toHaveValue(
+  await expect(page.getByRole("combobox", { name: "Period" })).toContainText(
     "2021",
   );
   await expect(
@@ -206,7 +220,7 @@ test("the ranking opens a road, then a segment, and Back climbs one level", asyn
     .click();
   await expect(page).toHaveURL(/road=S7/);
   await expect(
-    page.getByRole("textbox", { name: "Search by road number" }),
+    page.getByRole("combobox", { name: "Search by road number" }),
   ).toHaveValue("S7");
   await panel
     .getByRole("region", { name: "Road segments" })
@@ -241,26 +255,52 @@ test("the ranking switches to events per km", async ({ page, isMobile }) => {
   await expect(panel.getByText(/per km a year/)).toBeVisible();
 });
 
-test("a partial road number filters the ranking and a miss shows an empty state", async ({
+test("typing only suggests, and picking a suggestion changes the ranking", async ({
   page,
+  isMobile,
 }) => {
   await page.goto("/");
-  const search = page.getByRole("textbox", { name: "Search by road number" });
+  await openResults(page, isMobile);
+  const search = page.getByRole("combobox", { name: "Search by road number" });
   const panel = page.getByRole("complementary", {
     name: "Ranking and segment",
   });
   await search.fill("S");
-  await expect(
-    panel.getByRole("heading", { name: 'Roads matching "S"' }),
-  ).toBeVisible();
-  await expect(panel.getByRole("button", { name: /A4/ })).toHaveCount(0);
-  await search.fill("Z99");
-  await expect(panel.getByText('No road matches "Z99".')).toBeVisible();
-  await panel.getByRole("button", { name: "Clear search" }).click();
-  await expect(search).toHaveValue("");
+  const list = page.getByRole("listbox", { name: "Search results" });
+  await expect(list.getByRole("option", { name: /S7/ })).toBeVisible();
+  await expect(list.getByRole("option", { name: /A4/ })).toHaveCount(0);
   await expect(
     panel.getByRole("heading", { name: "Road ranking" }),
-  ).toBeVisible();
+  ).toBeAttached();
+  await search.fill("Z99");
+  await expect(page.getByText('Nothing matches "Z99".')).toBeVisible();
+  await search.fill("S7");
+  await list.getByRole("option", { name: /Whole road/ }).click();
+  await expect(page).toHaveURL(/road=S7/);
+  await page.getByRole("button", { name: "Clear road search" }).click();
+  await expect(search).toHaveValue("");
+});
+
+test("the Show all button stays put when the metric changes", async ({
+  page,
+  isMobile,
+}) => {
+  await page.goto("/");
+  await openResults(page, isMobile);
+  // Let the sheet finish growing before measuring.
+  await page.waitForTimeout(500);
+  const panel = page.getByRole("complementary", {
+    name: "Ranking and segment",
+  });
+  const button = panel.getByRole("button", { name: /^Show all/ });
+  const before = await button.boundingBox();
+  await panel.getByRole("button", { name: "Per km", exact: true }).click();
+  await expect(panel.getByText(/per km a year/)).toBeVisible();
+  const after = await button.boundingBox();
+  expect(Math.abs(after!.y - before!.y)).toBeLessThan(1);
+  await panel.getByRole("button", { name: "Total", exact: true }).click();
+  await expect(panel.getByText(/per km a year/)).toHaveCount(0);
+  expect(Math.abs((await button.boundingBox())!.y - before!.y)).toBeLessThan(1);
 });
 
 test("an old link to a road and a segment opens the segment with Back to the road", async ({
@@ -293,7 +333,7 @@ test("the segment card shows every year, the crash share and per km", async ({
   await expect(
     card.getByRole("list", { name: "crashes per year" }),
   ).toBeVisible();
-  await page.getByRole("combobox", { name: "Period" }).selectOption("2021");
+  await choosePeriod(page, "2021");
   await expect(card.getByText(/crashes in 2021/)).toBeVisible();
   await expect(
     card.getByRole("listitem").filter({ hasText: "2021" }),
@@ -365,15 +405,69 @@ test.describe("phone layout", () => {
 
   test("choosing a road by search opens the sheet", async ({ page }) => {
     await page.goto("/");
-    await page
-      .getByRole("textbox", { name: "Search by road number" })
-      .fill("S7");
+    await pickRoad(page, "S7");
     await expect(
       page.getByRole("button", { name: "Collapse results" }),
     ).toBeVisible();
     await expect(
       page.getByRole("region", { name: "Road segments" }),
     ).toBeVisible();
+  });
+
+  test("the period selector and the event toggle are equally tall", async ({
+    page,
+  }) => {
+    await page.goto("/");
+    const trigger = await page
+      .getByRole("combobox", { name: "Period" })
+      .boundingBox();
+    const toggle = await page.locator(".event-toggle").boundingBox();
+    expect(
+      Math.abs((trigger?.height ?? 0) - (toggle?.height ?? 99)),
+    ).toBeLessThan(1);
+  });
+
+  test("the search suggests segments by name and picking one opens it", async ({
+    page,
+  }) => {
+    await page.goto("/");
+    await page
+      .getByRole("combobox", { name: "Search by road number" })
+      .fill("section");
+    await page
+      .getByRole("listbox", { name: "Search results" })
+      .getByRole("option")
+      .first()
+      .click();
+    await expect(
+      page.getByRole("region", { name: "Selected segment" }),
+    ).toBeVisible();
+  });
+
+  test("a collapsed sheet can still step back", async ({ page }) => {
+    await page.goto("/?road=S7&segment=s7-1");
+    await page.getByRole("button", { name: "Collapse results" }).click();
+    await page.getByRole("button", { name: "Back to S7 segments" }).click();
+    await expect(page).not.toHaveURL(/segment=/);
+    await page.getByRole("button", { name: "Back to ranking" }).click();
+    await expect(page).not.toHaveURL(/road=/);
+    await expect(page.getByRole("button", { name: /^Back to/ })).toHaveCount(0);
+  });
+
+  test("a collapsed sheet stays collapsed and peeks at the current choice", async ({
+    page,
+  }) => {
+    await page.goto("/?road=S7&segment=s7-1");
+    await page.getByRole("button", { name: "Collapse results" }).click();
+    const search = page.getByRole("combobox", {
+      name: "Search by road number",
+    });
+    await search.fill("A4");
+    await search.press("Enter");
+    await expect(
+      page.getByRole("button", { name: "Expand results" }),
+    ).toHaveAttribute("aria-expanded", "false");
+    await expect(page.locator(".sheet-peek")).toContainText("A4");
   });
 
   test("a link to a segment opens the sheet on the segment", async ({
@@ -394,9 +488,15 @@ test.describe("phone layout", () => {
     await help.click();
     const dialog = page.getByRole("dialog", { name: "Reading the map" });
     await expect(dialog).toBeVisible();
+    // Focusing the sheet while it slides in must not scroll the page.
+    expect(
+      await page.evaluate(
+        () => document.querySelector(".explorer")!.scrollTop + window.scrollY,
+      ),
+    ).toBe(0);
     await expect(dialog.getByRole("region", { name: "Legend" })).toBeVisible();
     await expect(dialog.getByText("W. stands for junction")).toBeVisible();
-    await expect(dialog.getByText(/OpenFreeMap/)).toBeVisible();
+    await expect(dialog.getByText(/OpenFreeMap/)).toHaveCount(0);
     await expect(
       dialog.getByRole("link", { name: "Full methodology" }),
     ).toHaveAttribute("href", "/methodology");
@@ -553,4 +653,70 @@ test("Back from a segment link without a road lands on that road", async ({
   await expect(
     page.getByRole("region", { name: "Road segments" }),
   ).toBeVisible();
+});
+
+test("the search shows what is chosen: a road, then a segment", async ({
+  page,
+}) => {
+  await page.goto("/?road=S7");
+  const search = page.getByRole("combobox", { name: "Search by road number" });
+  await expect(search).toHaveValue("S7");
+  await page.goto("/?road=S7&segment=s7-1");
+  const name = await page
+    .getByRole("region", { name: "Selected segment" })
+    .getByRole("heading", { level: 2 })
+    .innerText();
+  await expect(search).toHaveValue(name);
+  await search.focus();
+  await page.keyboard.type("S19");
+  await expect(search).toHaveValue("S19");
+  // Typing only suggests: the choice stays until something else is picked.
+  await expect(page).toHaveURL(/segment=/);
+  await page.keyboard.press("Escape");
+  await expect(search).toHaveValue(name);
+});
+
+test("the period list opens, moves with the keyboard and closes", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const period = page.getByRole("combobox", { name: "Period" });
+  await period.focus();
+  await page.keyboard.press("ArrowDown");
+  await expect(page.getByRole("listbox", { name: "Period" })).toBeVisible();
+  await page.keyboard.press("ArrowDown");
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("listbox")).toBeHidden();
+  await expect(period).toContainText("2024");
+  await expect(page).toHaveURL(/year=2024/);
+  await period.click();
+  await page.mouse.click(5, 300);
+  await expect(page.getByRole("listbox")).toBeHidden();
+});
+
+test("the search box keeps its size whether or not it holds text", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const box = page.locator(".road-search");
+  const before = await box.boundingBox();
+  await page
+    .getByRole("combobox", { name: "Search by road number" })
+    .fill("S7");
+  const after = await box.boundingBox();
+  expect(after!.height).toBe(before!.height);
+  expect(after!.width).toBe(before!.width);
+});
+
+test("on a phone the help button never overlaps the search box", async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(!isMobile, "phone only");
+  await page.goto("/");
+  const search = (await page.locator(".road-search").boundingBox())!;
+  const help = (await page
+    .getByRole("button", { name: "About the map" })
+    .boundingBox())!;
+  expect(search.x + search.width).toBeLessThanOrEqual(help.x);
 });

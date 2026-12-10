@@ -1,18 +1,37 @@
+"use client";
+
 import { ArrowUpRight, Map as MapIcon, BookOpen } from "lucide-react";
 import Link from "next/link";
 import { AUTHOR_NAME, AUTHOR_URL } from "@/lib/site";
 
 export function Header({
   methodology = false,
-  floating = false,
+  onHome,
 }: {
   methodology?: boolean;
-  /** Floats over the map as separate cards instead of a full-width bar. */
-  floating?: boolean;
+  /** Resets the explorer instead of navigating, so the logo always means a clean start. */
+  onHome?: () => void;
 }) {
   return (
-    <header className={floating ? "topbar floating" : "topbar"}>
-      <Link href="/" className="brand glass" aria-label="Crash Contour home">
+    <header className="topbar">
+      <Link
+        href="/"
+        className="brand glass"
+        aria-label="Crash Contour home"
+        onClick={(event) => {
+          // Let a new-tab click (Ctrl, Cmd, Shift, middle button) navigate as usual.
+          if (
+            !onHome ||
+            event.metaKey ||
+            event.ctrlKey ||
+            event.shiftKey ||
+            event.button !== 0
+          )
+            return;
+          event.preventDefault();
+          onHome();
+        }}
+      >
         <span className="brand-mark">
           <svg width="28" height="28" viewBox="0 0 48 48" aria-hidden="true">
             <g transform="translate(1.8 0)" fill="none">

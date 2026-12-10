@@ -1,4 +1,7 @@
-import { ChevronDown, Search, X } from "lucide-react";
+import { useId, useState } from "react";
+import { Search, X } from "lucide-react";
+import { suggest } from "@/lib/roads";
+import { PeriodSelect } from "./period-select";
 import { coverageLabel, format } from "@/lib/format";
 import type { Manifest, View } from "@/lib/api";
 import type { Filters } from "@/lib/use-filters";
@@ -13,64 +16,52 @@ export function FilterCard({
   data,
   filters,
   onChange,
-  onSearch,
+  roads,
+  segments,
+  onPickRoad,
+  onPickSegment,
+  onClear,
   total,
   segmentCount,
+  segmentName,
 }: {
   data: Manifest;
   filters: Filters;
   onChange: (next: Partial<Filters>) => void;
-  onSearch: (text: string) => void;
+  roads: readonly string[];
+  segments: readonly { id: string; name: string; road: string }[];
+  onPickRoad: (road: string) => void;
+  onPickSegment: (id: string) => void;
+  onClear: () => void;
   /** What the totals line describes, for example "events, 2018–2024". */
   total: { value: number; caption: string };
   /** Shown only while no road is chosen. */
   segmentCount: number | null;
+  /** The chosen segment. The search shows it instead of the road, so it mirrors the selection. */
+  segmentName?: string;
 }) {
   const { year, kind, road } = filters;
   return (
     <section className="filter-card glass" aria-label="Filters">
-      <label className="road-search">
-        <Search size={16} />
-        <input
-          aria-label="Search by road number"
-          placeholder="Find a road, e.g. A4"
-          value={road}
-          onChange={(event) => onSearch(event.target.value)}
-        />
-        {road && (
-          <button
-            type="button"
-            aria-label="Clear road search"
-            onClick={() => onSearch("")}
-          >
-            <X size={15} />
-          </button>
-        )}
-      </label>
+      <RoadSearch
+        value={segmentName ?? road}
+        selected={Boolean(segmentName)}
+        roads={roads}
+        segments={segments}
+        onPickRoad={onPickRoad}
+        onPickSegment={onPickSegment}
+        onClear={onClear}
+      />
       <div className="field period-field">
-        <label htmlFor="period">
+        <span className="field-label" id="period-label">
           Period <span>{coverageLabel(data.years)}</span>
-        </label>
-        <div className="select-field">
-          <select
-            id="period"
-            value={year}
-            onChange={(event) =>
-              onChange({
-                year:
-                  event.target.value === "all"
-                    ? "all"
-                    : Number(event.target.value),
-              })
-            }
-          >
-            <option value="all">All years</option>
-            {[...data.years].reverse().map((value) => (
-              <option key={value}>{value}</option>
-            ))}
-          </select>
-          <ChevronDown size={18} />
-        </div>
+        </span>
+        <PeriodSelect
+          years={data.years}
+          value={year}
+          onChange={(value) => onChange({ year: value })}
+          labelledBy="period-label"
+        />
       </div>
       <div className="field kind-field">
         <span className="field-label" id="events-label">
@@ -106,5 +97,139 @@ export function FilterCard({
       </div>
       {data.demo && <span className="demo-label">Demo data</span>}
     </section>
+  );
+}
+
+type Choice = { key: string; label: string; road: string; run: () => void };
+
+/** Typing only suggests. The map and the ranking change when something is picked. */
+function RoadSearch({
+  value,
+  selected,
+  roads,
+  segments,
+  onPickRoad,
+  onPickSegment,
+  onClear,
+}: {
+  value: string;
+  selected: boolean;
+  roads: readonly string[];
+  segments: readonly { id: string; name: string; road: string }[];
+  onPickRoad: (road: string) => void;
+  onPickSegment: (id: string) => void;
+  onClear: () => void;
+}) {
+  const id = useId();
+  const [draft, setDraft] = useState<string | null>(null);
+  const [active, setActive] = useState(0);
+  const found = draft ? suggest(draft, roads, segments) : null;
+  const choices: Choice[] = found
+    ? [
+        ...found.roads.map((road) => ({
+          key: `road-${road}`,
+          label: road,
+          road: "",
+          run: () => onPickRoad(road),
+        })),
+        ...found.segments.map((item) => ({
+          key: item.id,
+          label: item.name,
+          road: item.road,
+          run: () => onPickSegment(item.id),
+        })),
+      ]
+    : [];
+  const shown = Boolean(draft);
+  const pick = (choice: Choice) => {
+    setDraft(null);
+    choice.run();
+  };
+  const optionId = (index: number) => `${id}-${index}`;
+  return (
+    <div className="road-search-wrap">
+      <div className="road-search">
+        <Search size={16} aria-hidden />
+        <input
+          role="combobox"
+          aria-label="Search by road number"
+          aria-expanded={shown}
+          aria-controls={shown ? `${id}-list` : undefined}
+          aria-activedescendant={choices.length ? optionId(active) : undefined}
+          aria-autocomplete="list"
+          autoComplete="off"
+          placeholder="Find a road or segment"
+          value={draft ?? value}
+          onFocus={(event) => selected && event.target.select()}
+          onBlur={() => setDraft(null)}
+          onChange={(event) => {
+            setDraft(event.target.value);
+            setActive(0);
+          }}
+          onKeyDown={(event) => {
+            if (event.key === "Escape") setDraft(null);
+            else if (event.key === "ArrowDown" && choices.length) {
+              event.preventDefault();
+              setActive((active + 1) % choices.length);
+            } else if (event.key === "ArrowUp" && choices.length) {
+              event.preventDefault();
+              setActive((active - 1 + choices.length) % choices.length);
+            } else if (event.key === "Enter" && choices[active])
+              pick(choices[active]);
+          }}
+        />
+        {(draft ?? value) && (
+          <button
+            type="button"
+            aria-label="Clear road search"
+            onMouseDown={(event) => event.preventDefault()}
+            onClick={() => {
+              setDraft(null);
+              onClear();
+            }}
+          >
+            <X size={15} />
+          </button>
+        )}
+      </div>
+      {shown && (
+        <div
+          className="search-results"
+          // Keep focus in the input so a click is not lost to the blur.
+          onMouseDown={(event) => event.preventDefault()}
+        >
+          {choices.length ? (
+            <ul id={`${id}-list`} role="listbox" aria-label="Search results">
+              {choices.map((choice, index) => (
+                <li
+                  key={choice.key}
+                  id={optionId(index)}
+                  role="option"
+                  aria-selected={index === active}
+                  data-active={index === active || undefined}
+                  onClick={() => pick(choice)}
+                >
+                  {choice.road ? (
+                    <>
+                      <span>{choice.label}</span>
+                      <b className="road-badge">{choice.road}</b>
+                    </>
+                  ) : (
+                    <>
+                      <b className="road-badge">{choice.label}</b>
+                      <span>Whole road</span>
+                    </>
+                  )}
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p id={`${id}-list`} className="search-empty">
+              {`Nothing matches "${draft}".`}
+            </p>
+          )}
+        </div>
+      )}
+    </div>
   );
 }

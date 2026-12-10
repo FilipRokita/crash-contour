@@ -1,5 +1,5 @@
 import { useRef } from "react";
-import { ChevronUp } from "lucide-react";
+import { ChevronLeft, ChevronUp } from "lucide-react";
 
 /**
  * Results panel. A card on the right on desktop, a bottom sheet on mobile (CSS decides).
@@ -9,11 +9,17 @@ export function BottomSheet({
   open,
   onOpenChange,
   peek,
+  action = "Ranking",
+  back,
   children,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   peek: React.ReactNode;
+  /** The peek button's label, "Ranking" until something is chosen. */
+  action?: string;
+  /** Steps one level up (segment to road to ranking) so it works while the sheet is collapsed. */
+  back?: { label: string; onClick: () => void };
   children: React.ReactNode;
 }) {
   const drag = useRef<{ y: number; moved: boolean } | null>(null);
@@ -59,9 +65,21 @@ export function BottomSheet({
       </button>
       {!open && (
         <div className="sheet-peek">
-          <div>{peek}</div>
+          <div className={back ? "has-back" : undefined}>
+            {back && (
+              <button
+                type="button"
+                className="peek-back"
+                aria-label={back.label}
+                onClick={back.onClick}
+              >
+                <ChevronLeft size={18} aria-hidden />
+              </button>
+            )}
+            {peek}
+          </div>
           <button type="button" onClick={() => onOpenChange(true)}>
-            Ranking <ChevronUp size={18} />
+            {action} <ChevronUp size={18} />
           </button>
         </div>
       )}
