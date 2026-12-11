@@ -18,7 +18,7 @@
 ---
 
 <p align="center">
-  <img src="https://img.shields.io/badge/Live_demo-Coming_soon-161a21?style=for-the-badge" alt="Live demo coming soon">
+  <a href="https://crashcontour.filrok.com"><img src="https://img.shields.io/badge/Live_demo-crashcontour.filrok.com-3dd6c6?style=for-the-badge&amp;labelColor=161a21" alt="Open the live demo at crashcontour.filrok.com"></a>
   <br>
   <em>The public deployment is a demo and may be taken offline at any time.</em>
 </p>
@@ -139,13 +139,13 @@ For the included Vercel setup, see the [deployment guide](docs/deployment.md). I
 
 ## 🌐 Live demo infrastructure
 
-The public demo is planned as a hosted, read-only instance of Crash Contour.
+The public demo at [crashcontour.filrok.com](https://crashcontour.filrok.com) is a hosted, read-only instance of Crash Contour.
 
 | Component         | Provider                                               | Role                                                                    |
 | :---------------- | :----------------------------------------------------- | :---------------------------------------------------------------------- |
 | Application       | [Vercel](https://vercel.com/)                          | Next.js and FastAPI hosting, with migrations during production builds   |
 | Database          | [Neon](https://neon.com/)                              | PostgreSQL for road geometry, dataset versions and aggregate statistics |
-| DNS               | [Cloudflare](https://www.cloudflare.com/)              | DNS for the optional custom domain                                      |
+| DNS               | [Cloudflare](https://www.cloudflare.com/)              | DNS for the custom domain `crashcontour.filrok.com`                     |
 | Repository and CI | [GitHub](https://github.com/FilipRokita/crash-contour) | Source code, GitHub Actions, and the `main` branch Vercel deploys       |
 
 ## 📚 Documentation
