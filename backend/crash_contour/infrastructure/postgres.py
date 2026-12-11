@@ -219,7 +219,15 @@ class PostgresDatasets:
                 )
                 for row in conn.execute(statement).mappings()
             ]
-            return rows or None
+            if rows:
+                return rows
+            # A segment without a single count is still a known segment: every year is n/a.
+            known = conn.scalar(
+                sa.select(segments.c.id).where(
+                    segments.c.dataset_id == snapshot_id, segments.c.id == segment_id
+                )
+            )
+            return [] if known else None
 
     def publish(self, snapshot: Snapshot) -> bool:
         with self.engine.begin() as conn:

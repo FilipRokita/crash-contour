@@ -155,6 +155,13 @@ def test_segment_history_marks_unreliable_years_as_unknown():
     ]
 
 
+def test_segment_history_of_a_known_segment_without_counts_is_empty():
+    path = f"/api/datasets/{SNAPSHOT}/segments/a/history"
+    response = client(FakeReader(rows=[])).get(path)
+    assert response.status_code == 200
+    assert response.json()["years"] == []
+
+
 def test_segment_history_of_an_unknown_segment_is_404():
     path = f"/api/datasets/{SNAPSHOT}/segments/a/history"
     assert client(FakeReader()).get(path).status_code == 404
