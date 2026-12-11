@@ -93,15 +93,23 @@ test("select a segment by clicking it on the map", async ({
   await page.waitForTimeout(1000);
   const canvas = page.locator(".maplibregl-canvas");
   const box = (await canvas.boundingBox())!;
-  // On a phone the sheet covers the lower part of the map.
-  const y = box.y + (isMobile ? 240 : box.height / 2);
+  // On a phone the sheet covers the lower part of the map, so look higher up. A thin line can
+  // fall between two scan positions, so try a few rows.
+  const rows = isMobile
+    ? [180, 210, 240, 270]
+    : [0.35, 0.45, 0.5, 0.6].map((f) => box.height * f);
   let hit = 0;
-  for (let x = box.x + 4; x < box.x + box.width && !hit; x += 6) {
-    await page.mouse.move(x, y);
-    if (
-      (await canvas.evaluate((element) => element.style.cursor)) === "pointer"
-    )
-      hit = x;
+  let y = 0;
+  for (const row of rows) {
+    y = box.y + row;
+    for (let x = box.x + 4; x < box.x + box.width && !hit; x += 2) {
+      await page.mouse.move(x, y);
+      if (
+        (await canvas.evaluate((element) => element.style.cursor)) === "pointer"
+      )
+        hit = x;
+    }
+    if (hit) break;
   }
   expect(hit).toBeGreaterThan(0);
   await page.mouse.click(hit, y);
